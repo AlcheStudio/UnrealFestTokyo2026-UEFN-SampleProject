@@ -18,6 +18,13 @@
 |---|---|---|---|
 | `countdown_timer_component` | 最初のプレイヤーが入ったら `Seconds` 秒のカウントダウンを始め、全員出たら一時停止、再入場で再開。終わったら `DoneColor` に塗って 2 秒後に待ち状態へ戻る | `SM_TutorialVolumeCube`（OverlapAll）・`volume_detector_component` と同じ entity | `Seconds`, `PlayRate`, `IdleColor`, `RunningColor`, `DoneColor` |
 
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `CountdownTimer.verse` | `countdown_timer_component` |
+| `TimerTooltips.verse` | `@editable` の説明とカテゴリ |
+
 ## イベントの流れ
 
 ```
@@ -42,7 +49,7 @@
 2. カウントダウン中にキューブから出て、Print が止まる（一時停止する）こと、戻ると続きから再開することを確かめる。
 3. `PlayRate` を `2.0` にして倍速に、`0.5` にしてスローになることを確かめる。
 4. 2 人で入り、1 人だけ出てもタイマーが止まらないこと（detector の `InsideCount() = 0` のときだけ Pause する）を確かめる。
-5. `StartSeconds` と `EndSeconds` を入れ替えたら `GetSeconds()` がどう変わるか試してみる。
+5. コードの `RunCountdown` で `StartSeconds` と `EndSeconds` を入れ替えて、`GetSeconds()` がどう変わるか試してみる（`RemainingSeconds` は前へ進む前提の計算なので、合わせて直す）。
 
 ## UE5 との違い
 

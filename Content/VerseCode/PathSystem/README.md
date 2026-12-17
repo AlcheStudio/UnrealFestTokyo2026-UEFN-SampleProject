@@ -13,7 +13,8 @@
 - **ほかのシステムとの連携**：`path_marked_cube_body_component` は本体に LaserSystem の `laser_marker_component` を付けるので、`EyeMarker` の目がパスを動く本体を追いかけます。
 - **Verse の書き方**
   - 抽象メソッド `Travel` は `<suspends>`。着くまで戻らないので、ループ側は「動かす → 待つ → 次の点」と順に書けます。
-  - `FindNextPoint` / `FindPreviousPoint` は `<decides>`。次の点が無いと失敗し、そこで向きを反転します。
+  - `FindStep`（向きに応じて `FindNextPoint` / `FindPreviousPoint` を呼ぶ）は `<decides>`。端に着いて次の点が無いと失敗し、そこで向きを反転します。
+  - 点を探すときは、まず `for` の失敗フィルター（`IsAbove` / `IsBelow`）で候補だけの配列を作り、その中で `Order` が一番小さい / 大きい点を選びます。「まだ無い」は `?int`（`false`）で表し、-1 のような番兵の数は使いません。
   - 拡張メソッド `(Body:entity).MovePathBody` で、位置だけを書き換える処理をまとめています。
 
 ## component 一覧

@@ -1,8 +1,9 @@
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
+using { /Verse.org/Assets }
 using { /UnrealEngine.com/Progression }
 using { /Fortnite.com/Characters }
-using { /Verse.org/Assets }
+
 using { VerseAsset.UI }
 
 # 役割：ジャンプした回数で進むクエストを渡す（fort_character.JumpedEvent）

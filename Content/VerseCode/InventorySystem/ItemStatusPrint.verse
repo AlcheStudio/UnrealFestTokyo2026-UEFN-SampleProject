@@ -1,6 +1,7 @@
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Itemization }
+
 using { ZoneSystem }
 
 # 役割：同じ entity の item_component のイベント（拾う / 落とす / 装備 / 解除）を購読して Print する

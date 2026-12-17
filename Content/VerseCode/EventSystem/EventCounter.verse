@@ -1,17 +1,18 @@
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Verse.org/Colors }
+
 using { UtilitySystem }
 using { ZoneSystem }
 
 # 役割：プレイヤーが入るたびに数を増やし、自前の event(int) を Signal する
-#       入場は同じ entity の volume_detector_component が SendUp する volume_entered_event を OnReceive で受け取る
 #       自分でも CountChangedEvent を Subscribe していて、届くたびにキューブを塗り直して Print する（Goal に達したら GoalColor）
 #       自前の event も Subscribe できる（Await のループを書かなくてもコールバックで受けられる）
 #       Subscribe が返す cancelable は持っておき、OnEndSimulation で Cancel する
 #       外に出すのは MakeProxyListenable で包んだ listenable（Await / Subscribe はできるが、外から Signal はできない）
 # 置き方：エディターで entity に付ける
 # 同じ entity：OverlapAll のメッシュ（SM_TutorialVolumeCube）、volume_detector_component
+# 前提・知らせ：volume_entered_event を OnReceive で受ける（消費しない）。CountChangedEvent を鳴らす
 event_counter_component<public> := class<final_super>(component):
 
     # この回数に達したらキューブを GoalColor にする

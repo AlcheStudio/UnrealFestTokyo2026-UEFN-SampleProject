@@ -9,7 +9,7 @@ entity に「自分の体力」を持たせる `health_component`（HealthPipeli
 - **entity ごとの体力**：`health_component` にプール（`health_pool_entry`）を足すと、プレイヤー以外の entity も体力を持てます。プールは `health_pool_tag` の派生クラスで見分けます。
 - **ダメージは scene_event**：送り手は `damage_event` を組み立てて `SendUp` するだけ。受け取る側は `health_component` の `OnReceive` が処理して消費します（最初に届いた `health_component` で止まります）。
 - **結果はイベントで受け取る**：`OnDamaged` / `OnDied` を `Subscribe` して、色の変更や消滅を行います。`OnDied` は体力が 0 になった瞬間に 1 回だけ鳴ります。
-- **復活は spawn と race**：`OnDied` の中では待たず、`spawn{}` した関数で `Sleep` と `StopSignal` を `race` させます。終了時にも安全に止まります。
+- **復活は spawn と race**：`OnDied` の中では待たず、`spawn{}` した関数で `Sleep` と `StopSignal` を `race` させます。待っている間にゲームが終わったら、体力も見た目も戻さずに止まります。
 - **ゾーンの再利用**：`damage_zone_component` は継承をせず、出入りの検知は同じ entity の ZoneSystem の `volume_detector_component` に任せ、その `volume_entered_event` を `OnReceive` で受けるだけです。
 
 ## component 一覧
@@ -20,6 +20,14 @@ entity に「自分の体力」を持たせる `health_component`（HealthPipeli
 | `damage_zone_component` | プレイヤーが入るたびに、同じ entity か最初の子 entity の `breakable_cube_component` へ `Amount` の `damage_event` を `SendUp` する | OverlapAll のメッシュ（`SM_TutorialVolumeCube`）・`volume_detector_component` と同じ entity | `Amount` |
 
 タグ：`breakable_cube_pool_tag`（`health_pool_tag` の派生。このキューブのプールの識別子）
+
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `BreakableCube.verse` | `breakable_cube_component` と、そのプールのタグ `breakable_cube_pool_tag` |
+| `DamageZone.verse` | `damage_zone_component` |
+| `HealthTooltips.verse` | `@editable` の説明とカテゴリ |
 
 ## イベントの流れ
 

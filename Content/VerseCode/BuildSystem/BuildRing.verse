@@ -7,9 +7,10 @@ using { MotionSystem }
 
 # 役割：開始時に Count 個のキューブを entity ごとコードで組み立てて子に加え、自分のまわりを回らせる
 #       各キューブには SM_TutorialCube / orbit_component、BobHeight > 0 なら bob_component も付ける
-#       （エディターで付けていたコンポーネントを、Verse から AddComponents で付けている）
+#       （エディターで付けるのと同じコンポーネントを、Verse から AddComponents で付ける）
 #       終わるときは作った entity を RemoveFromParent で片付ける
 # 置き方：エディターで entity に付ける（この entity が輪の中心になる。動かすと輪ごと付いてくる）
+# 子：実行時に作るキューブの entity（エディターでは置かない）
 build_ring_component<public> := class<final_super>(component):
 
     # 作るキューブの数
@@ -87,13 +88,7 @@ build_ring_component<public> := class<final_super>(component):
             Entity.AddEntities(array{Child})
             set Built += array{Child}
 
-    # Count 個ぶんの開始角度（0, Step, Step*2, ...）を配列で作る
+    # Count 個ぶんの開始角度（0, Step, Step*2, ...）を配列で作る（for は各回の値を集めた配列を返す）
     MakePhases<private>(Step:float):[]float =
-        var Phases:[]float = array{}
-        var Phase:float = 0.0
-
-        for (Index := 1..Count):
-            set Phases += array{Phase}
-            set Phase += Step
-
-        Phases
+        for (Index := 0..Count - 1):
+            Step * Index

@@ -15,7 +15,8 @@ tree_reset_event<public> := class(scene_event):
 # 役割：Interval 秒ごとに、自分の entity から SendDown で tree_event を子孫へ流す
 #       流す前に tree_reset_event で全ノードをグレーに戻す
 # 置き方：エディターでツリーの根の entity に付ける
-# 子：tree_node_component（どこまで届いたかを色で見せる）
+# 子：tree_node_component を付けた entity（どこまで届いたかを見た目で見せる）
+# 前提・知らせ：tree_reset_event と tree_event を SendDown で送る
 tree_send_down_component<public> := class<final_super>(component):
 
     # イベントを流す周期（秒）

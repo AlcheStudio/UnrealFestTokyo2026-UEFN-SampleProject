@@ -5,6 +5,7 @@ using { /Verse.org/AgentGroup }
 using { /UnrealEngine.com/Conversations }
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Characters }
+
 using { UtilitySystem }
 using { ZoneSystem }
 
@@ -19,7 +20,8 @@ persona_npc_member_info<public> := class(has_voice_member_info):
 #       同じ entity の persona_personality / persona_*_voice / 割り込みの component は、振る舞いが NPC の persona_component に入れる
 # 置き方：エディターで派生を entity に付け、Spawner に NPC スポナーを入れる（entity の位置に NPC が出る）
 #         スポナーの NPC 定義には Persona モディファイアと、振る舞い persona_npc_behavior を指定する
-# 同じ entity：persona_personality_component、persona_voice_component の派生、persona_interrupt_component の派生（どれも任意）
+# 同じ entity：persona_personality_component、persona_voice_component の派生、persona_interrupt_component の派生、persona_subtitle_component（どれも任意）
+# 前提・知らせ：NPC の振る舞い persona_npc_behavior が NotifyNpcReady / NotifyPlayerNear / NotifyPlayerAway を呼ぶ
 persona_npc_component<public> := class<abstract><final_super>(component):
 
     # この NPC を出す NPC スポナー（自動スポーンは切っておく。SpawnAt でだけ出す）

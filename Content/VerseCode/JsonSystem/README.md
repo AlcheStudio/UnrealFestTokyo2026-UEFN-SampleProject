@@ -7,7 +7,7 @@
 - **データ駆動**：見た目を決める値を、個別の @editable ではなく 1 つの JSON 文字列で渡しています。
 - **Verse の書き方**
   - `Parse[Json]` → `AsObject[]` → `Fields[Key]` → `AsFloat[]` と、失敗しうる関数（`<decides>`）をつないで読みます。どこかで失敗すれば `else` に進みます。
-  - 数値は `AsFloat[]` に失敗したら `AsInt[]` を試し、`1.0 *` で float にしています（`1` と書いても `1.0` と書いても読める）。
+  - 数値は `AsFloat[] or 1.0 * AsInt[]` のように `or` でつなぎ、小数で読めなければ整数で読んで float にしています（`1` と書いても `1.0` と書いても読める）。無い項目の既定値も `FindNumber[...] or Default` と `or` で書きます。
   - Verse の文字列の中では `{` `}` を `\{` `\}` とエスケープします（`{}` は文字列補間になるため）。
 
 ## component 一覧
@@ -22,12 +22,19 @@ JSON の例：`{"r":1.0,"g":0.5,"b":0.1,"size":1.5}`
 - `size` が無ければ大きさは変えません。
 - JSON として読めなければ Print で知らせ、何も変えません。
 
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `JsonStyle.verse` | `json_style_component` |
+| `JsonTooltips.verse` | `@editable` の説明とカテゴリ |
+
 ## イベントの流れ
 
 ```
 OnBeginSimulation → Parse[Json] → AsObject
   → r/g/b を読んで M_TutorialCube の Color に
-  → size を読んで SetLocalTransform の Scale に
+  → size を読んで SetUniformScale（UtilitySystem）で大きさに
 ```
 
 ## レベルでの置き場所

@@ -13,7 +13,7 @@
   - **scene_event**：detector は自分の entity から `volume_entered_event` / `volume_exited_event` を `SendUp` します。同じ entity と祖先のコンポーネントの `OnReceive` に届きます。中身は `Player`、`Character`、`Volume`（送り元のボリュームの entity）。受け取り側は `Volume = Entity` で「自分の entity のボリュームの知らせか」を見分け、`false` を返して消費しません（親にも届き続けるようにするため）。
   - **listenable**：待ちやループを書きたいときは、`OnSimulate` で `Entity.GetComponent[volume_detector_component]` を取り、`PlayerEnteredEvent` / `PlayerExitedEvent` を `Await` します。
 - **検知は 2 本立て**：`PollInterval` 秒ごとに、`FindOverlapHits` で「今重なっている entity」を問い合わせるのに加えて、プレイヤーの位置がメッシュの範囲（100cm の箱 × Scale。`SM_TutorialCylinder` なら円柱）に入っているかも調べます。どちらかで見つかれば「中にいる」とし、変わったときだけ知らせるので、同じプレイヤーを二重に数えません。
-- **状態も読める**：`GetPlayersInside`、`InsideCount`、`IsInside`、`FindCharacterEntity`、`WaitUntilLeft` で、いま中にいる人を読めます。`FindCharacterEntity` は問い合わせで見つかった人のキャラクター entity だけを返す（位置で見つかった人や、出たあとの人は失敗する）ので、入った知らせを受けたその場で使います。
+- **状態も読める**：`GetPlayersInside`、`InsideCount`、`IsInside`、`FindCharacterEntity`、`WaitUntilLeft` で、いま中にいる人を読めます。`FindCharacterEntity` は中にいる人のキャラクター entity を返します（問い合わせで見つかった entity か、`fort_character.GetEntity` で取れたもの）。出たあとの人や、entity が分からない人では失敗するので、入った知らせを受けたその場で使います。
 - **終わるときも出た扱い**：detector が終わるときは、まだ中にいる人ぶんの `volume_exited_event` と `PlayerExitedEvent` を送ってから片付けます。`ghost_zone_component` のように「出たら元に戻す」反応は、何もしなくても後始末されます。
 - **公開イベントの形**：`PlayerEnteredEvent` / `PlayerExitedEvent` は、非公開の `event(player)` を `MakeProxyListenable` で包んだ `listenable(player)` です。外から `Await` / `Subscribe` はできますが `Signal` はできません（Epic の標準 component と同じ形）。
 - **ほかのシステムからも使われる**：MarketSystem のパッド、QuestSystem のクエスト、CylinderSystem のシリンダー、CameraSystem のカメラゾーン、AbilitySystem のパッド、GameLoopSystem の入口、SyntaxSystem のキューブと床スイッチ、TimerSystem のカウントダウン、EventSystem、HealthSystem のダメージゾーン、LayoutSystem のエリアの床、PrintArea のエリアも、すべて同じ `volume_detector_component` を使っています。
@@ -21,7 +21,9 @@
   - `OnReceive` は `<suspends>` ではないので待てません。時間のかかる処理は `spawn{}` で別の流れにするか、`event` を `Signal` して `OnSimulate` 側で待ちます（SyntaxSystem の `sync_gate_component`）。
   - `TeleportTo[]` は失敗しうる関数。`not` の中で呼ぶと成功しても取り消されるので、UtilitySystem の `TryTeleport` が `logic{}` で結果だけを受け取ります。
   - `input_method_zone_component` は `case` で `input_method` ごとに案内文を選びます（`_` はそれ以外）。
-  - `stasis_zone_component` は `spawn{}` で「`Duration` 秒後に解除」を別の流れで動かします。
+  - `stasis_zone_component` は `spawn{}` で「`Duration` 秒後に解除」を別の流れで動かします。固めるたびにその人の回数を進め、解除するのは「最後に固めた回」の待ちだけにしています（固まったまま出て入り直したとき、前の回の待ちが新しい回を早く解かないように）。
+  - 位置の判定の結果は `logic{...}` で受けます（`if (...) then true else false` とは書きません）。
+  - 中にいる人のキャラクターとキャラクターの entity は、同時に足して同時に消すので、`volume_occupant` という struct 1 つにまとめて map 1 本で持ちます。
 
 ## component 一覧
 
@@ -35,6 +37,17 @@
 | `print_area_component` | 誰かがいるあいだだけ、範囲（`Radius`）の中の entity の `AreaPrint` を通す。「誰かいるか」は同じ entity の detector の `InsideCount` で見る | 同上 | `Radius` |
 
 イベント：`volume_entered_event` / `volume_exited_event`（`Player`、`Character`、`Volume`：送り元のボリュームの entity）。向きは `SendUp`、消費しない。
+
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `VolumeDetector.verse` | `volume_detector_component` と、中にいる 1 人ぶんの `volume_occupant` |
+| `ZoneEvents.verse` | `volume_entered_event` / `volume_exited_event` |
+| `VolumeDetectorCheck.verse` | detector の付け忘れを知らせる `CheckVolumeDetector` / `NoVolumeDetectorPrint` |
+| `PrintArea.verse` | `print_area_component` と `AreaPrint` |
+| `EffectKit/ZoneEffects.verse` | 入った人への効果（固める / 透明 / テレポート / 案内） |
+| `ZoneTooltips.verse` | `@editable` の説明とカテゴリ |
 
 ## イベントの流れ
 

@@ -97,6 +97,9 @@ laser_marker_target_component<public> := class(laser_target_component):
         Categories := array{LaserCategory}
     Range<public>:float = 2000.0
 
+    # 目印の entity の位置から、少し上（キューブの中ほど）を狙う高さ（cm）
+    MarkerAimHeight<private>:float = 30.0
+
     FindAim<override>()<decides><transacts>:laser_aim =
         Origin := Entity.GetGlobalTransform().Translation
 
@@ -110,4 +113,4 @@ laser_marker_target_component<public> := class(laser_target_component):
                 set Best = option{Marker}
 
         Target := Best?
-        laser_aim{Point := Target.GetGlobalTransform().Translation + vector3{Up := 30.0}, Target := option{Target}}
+        laser_aim{Point := Target.GetGlobalTransform().Translation + vector3{Up := MarkerAimHeight}, Target := option{Target}}

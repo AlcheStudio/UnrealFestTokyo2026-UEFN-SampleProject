@@ -54,25 +54,21 @@ persona_subtitle_component<public> := class<final_super>(component):
     TextPadding<private>:float = 16.0
 
     # プレイヤーごとの画面の部品
-    var Roots<private>:[player]canvas = map{}
-    var Boxes<private>:[player]overlay = map{}
-    var Labels<private>:[player]text_block = map{}
+    var Views<private>:[player]persona_subtitle_view = map{}
 
     OnEndSimulation<override>():void =
-        for (Player -> Root : Roots, PlayerUI := GetPlayerUI[Player]):
-            PlayerUI.RemoveWidget(Root)
+        for (Player -> View : Views, PlayerUI := GetPlayerUI[Player]):
+            PlayerUI.RemoveWidget(View.Root)
 
-        set Roots = map{}
-        set Boxes = map{}
-        set Labels = map{}
+        set Views = map{}
 
         (super:)OnEndSimulation()
 
     # Player の画面に Text を出す（部品があれば書き換えて見せ、無ければ作って下中央に置く）
     Show<internal>(Player:player, Text:message):void =
-        if (Label := Labels[Player], Box := Boxes[Player]):
-            Label.SetText(Text)
-            Box.SetVisibility(widget_visibility.Visible)
+        if (View := Views[Player]):
+            View.Label.SetText(Text)
+            View.Box.SetVisibility(widget_visibility.Visible)
         else if (PlayerUI := GetPlayerUI[Player]):
             Label := MakeLabel()
             Box := MakeBox(Label)
@@ -82,12 +78,12 @@ persona_subtitle_component<public> := class<final_super>(component):
             PlayerUI.AddWidget(Root)
 
             Label.SetText(Text)
-            if (set Roots[Player] = Root, set Boxes[Player] = Box, set Labels[Player] = Label) {}
+            if (set Views[Player] = persona_subtitle_view{Root := Root, Box := Box, Label := Label}) {}
 
     # Player の画面の字幕を消す（部品は残し、次に話すときにまた見せる）
     Hide<internal>(Player:player):void =
-        if (Box := Boxes[Player]):
-            Box.SetVisibility(widget_visibility.Collapsed)
+        if (View := Views[Player]):
+            View.Box.SetVisibility(widget_visibility.Collapsed)
 
     # 中央そろえで折り返す文字
     MakeLabel<private>():text_block =
@@ -114,3 +110,11 @@ persona_subtitle_component<public> := class<final_super>(component):
             Offsets := margin{Top := -Margin}
             SizeToContent := true
             Widget := Widget
+
+# 1 人ぶんの字幕の部品（作るのも消すのも一緒なので 1 つにまとめる）
+persona_subtitle_view<internal> := struct:
+    # 画面に足した一番外側の部品
+    Root:canvas
+    # 背景の帯と文字を重ねたもの（見せる / 隠すはこれを切り替える）
+    Box:overlay
+    Label:text_block

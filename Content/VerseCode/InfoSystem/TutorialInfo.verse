@@ -3,8 +3,10 @@ using { /Verse.org/Simulation }
 using { /Verse.org/SpatialMath }
 using { /Fortnite.com/Characters }
 using { /Fortnite.com/Playspaces }
-using { VerseAsset.UI }
+
 using { UtilitySystem }
+
+using { VerseAsset.UI }
 
 # 役割：紹介の看板を管理する。この component を付けた素の entity は何も描かず、看板の置き場所と文字だけを持つ
 #       プレイヤーごとに WBP_TutorialInfo のウィジェット entity を子として作り、SetPresentableToPlayers でそのプレイヤーにだけ見せる

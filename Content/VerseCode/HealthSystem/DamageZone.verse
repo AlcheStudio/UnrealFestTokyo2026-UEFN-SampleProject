@@ -1,6 +1,7 @@
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /UnrealEngine.com/HealthPipeline }
+
 using { ZoneSystem }
 
 # 役割：プレイヤーが入るたびに、breakable_cube_component を持つ entity（同じ entity か、最初に見つかった子）へ Amount の damage_event を SendUp する
@@ -47,6 +48,6 @@ damage_zone_component<public> := class<final_super>(component):
         if (Cube := Entity.GetComponent[breakable_cube_component]):
             Cube
         else:
-            Found := for (Child : Entity.GetEntities(), Cube := Child.GetComponent[breakable_cube_component]):
-                Cube
-            Found[0]
+            first:
+                Child : Entity.GetEntities()
+                Child.GetComponent[breakable_cube_component]

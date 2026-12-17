@@ -113,10 +113,16 @@ game_loop_component<public> := class<final_super>(component):
     FindNextStep<private>(After:?int)<transacts>:?game_step_component =
         var Best:?game_step_component = false
 
-        for (Child : Entity.GetEntities(), Step := Child.GetComponent[game_step_component]):
-            if (Previous := After?, Step.Order <= Previous):
-            else if (Current := Best?, Current.Order <= Step.Order):
+        for (Child : Entity.GetEntities(), Step := Child.GetComponent[game_step_component], ComesAfter[Step, After]):
+            if (Current := Best?):
+                if (Step.Order < Current.Order):
+                    set Best = option{Step}
             else:
                 set Best = option{Step}
 
         Best
+
+    # Step の Order が After より大きい（After が false ならどの段階も当てはまる）
+    ComesAfter<private>(Step:game_step_component, After:?int)<decides><transacts>:void =
+        if (Previous := After?):
+            Step.Order > Previous

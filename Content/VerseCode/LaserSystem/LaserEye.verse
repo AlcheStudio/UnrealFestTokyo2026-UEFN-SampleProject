@@ -10,8 +10,7 @@ using { ZoneSystem }
 #       狙い先の component は開始時に 1 回だけ取り、毎フレーム（TickEvents.PrePhysics）FindAim を聞く
 # 置き方：エディターで「目」の entity に付ける
 # 同じ entity：laser_target_component の派生（1 つ）、反応（ReactionKit、いくつでも）、目の見た目のメッシュ
-# 知らせ：laser_locked_event / laser_released_event を SendDown
-# 外から（ReactionKit）：FindLaser で今出ているレーザーの VFX
+# 前提・知らせ：laser_locked_event / laser_released_event を SendDown。反応（ReactionKit）は FindLaser で今出ているレーザーの VFX を取れる
 laser_eye_component<public> := class<final_super>(component):
 
     # レーザーの太さ（cm）

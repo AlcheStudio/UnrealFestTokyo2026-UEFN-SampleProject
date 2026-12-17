@@ -7,6 +7,7 @@ using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /Fortnite.com/AI }
 using { /Fortnite.com/Characters }
 using { /Fortnite.com/Playspaces }
+
 using { UtilitySystem }
 using { ZoneSystem }
 
@@ -28,6 +29,7 @@ persona_npc_behavior<public> := class(npc_behavior):
     # 近づいた・離れたを調べる間隔（秒）。近さを知らせるイベントは無いので、距離で調べる
     WatchInterval<private>:float = 0.25
 
+    # TalkRadius の中にいる（チャンネルに入れた）プレイヤー。入っている人だけを持つ（値はいつも true）
     var Nearby<private>:[player]logic = map{}
     var SaySubscriptions<private>:[]cancelable = array{}
     # 自分を出した台座の entity（NPC が話したことをそのエリアに Print するため）
@@ -111,18 +113,22 @@ persona_npc_behavior<public> := class(npc_behavior):
             NpcPosition := NpcCharacter.GetTransform().Translation
 
             for (Player : Playspace.GetPlayers()):
-                InRadius := if (Character := Player.GetFortCharacter[], Distance(Character.GetTransform().Translation, NpcPosition) <= Pedestal.TalkRadius) then true else false
-                IsNear := if (InRadius? or IsAlwaysNear[Player]) then true else false
-                WasNear := if (Nearby[Player]?) then true else false
+                IsNear := logic{IsWithin[Player, NpcPosition, Pedestal.TalkRadius] or IsAlwaysNear[Player]}
+                WasNear := logic{Nearby[Player]}
 
                 if (IsNear?, not WasNear?):
                     if (set Nearby[Player] = true) {}
                     Joined := Group.AddMember(Player, persona_npc_member_info{})
                     Pedestal.NotifyPlayerNear(Player, Persona, Channel)
                 else if (WasNear?, not IsNear?):
-                    if (set Nearby[Player] = false) {}
+                    set Nearby = Nearby.WithoutPlayer(Player)
                     Pedestal.NotifyPlayerAway(Player)
                     Left := Group.RemoveMember(Player)
+
+    # Player のキャラクターが Center から Radius（cm）以内にいれば成功
+    IsWithin<private>(Player:player, Center:vector3, Radius:float)<decides><transacts>:void =
+        Character := Player.GetFortCharacter[]
+        Distance(Character.GetTransform().Translation, Center) <= Radius
 
     # 近くにいた人を外し、チャンネルを外す（NPC が消えるときに defer から呼ばれる）
     Release<private>(Pedestal:persona_npc_component, NpcAgent:agent, Group:agent_group(persona_npc_member_info), Channel:voice_channel(persona_npc_member_info), Simulation:entity):void =
@@ -131,7 +137,7 @@ persona_npc_behavior<public> := class(npc_behavior):
         set SaySubscriptions = array{}
         HideSubtitles()
 
-        for (Player -> Near : Nearby, Near?):
+        for (Player -> Near : Nearby):
             Pedestal.NotifyPlayerAway(Player)
             Left := Group.RemoveMember(Player)
         set Nearby = map{}
@@ -144,7 +150,7 @@ persona_npc_behavior<public> := class(npc_behavior):
         if (Owner := PedestalEntity?):
             Owner.AreaPrint(Said(1))
             if (Subtitle := Owner.GetComponent[persona_subtitle_component]):
-                for (Player -> Near : Nearby, Near?):
+                for (Player -> Near : Nearby):
                     Subtitle.Show(Player, Said(1))
 
     # NPC が話し終えた（途中で止められたときも）：字幕を消す

@@ -29,6 +29,5 @@
 	"VerseAPI": 1,
 	"builtInAutoActivate": false,
 	"EnableSceneGraph": true,
-	"EnableVerseAssetRedirectorReflection": true,
-	"ZenProjectKey": "3606ab09-fac1-4700-8d4a-2861615e95d3"
+	"EnableVerseAssetRedirectorReflection": true
 }

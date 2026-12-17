@@ -1,14 +1,8 @@
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Itemization }
-using { /Fortnite.com/Itemization }
-using { ZoneSystem }
 
-# プレイヤー（agent も entity）の子孫から、武器を入れるホットバーのインベントリを探す
-(Agent:agent).FindWeaponHotbar<internal>()<decides><transacts>:inventory_component =
-    first:
-        Hotbar : Agent.FindDescendantComponents(fort_inventory_weapon_hotbar_component)
-        Hotbar
+using { ZoneSystem }
 
 # 役割：ゲームが始まった瞬間（game_started_event）に、挑戦者の武器ホットバーへアイテムを 1 つ入れる基底
 #       何を渡すかは派生（GrantKit）の CreateItem が決める。渡す物を変えるときは別の派生を付ける

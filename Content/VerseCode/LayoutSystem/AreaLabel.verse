@@ -23,8 +23,9 @@ area_exited_event<public> := class(scene_event):
 #       area_entered_event / area_exited_event に言い換えて親へ SendUp する
 #       出入りそのものは調べない（検知は volume_detector_component に任せる）
 # 置き方：エディターでエリアの床の entity に付け、AreaName にエリア名を入れる
-# 同じ entity：SM_TutorialAreaFloor、volume_detector_component、area_floor_component
 # 親：area_name_hud_component の entity（SendUp で届く）
+# 同じ entity：SM_TutorialAreaFloor、volume_detector_component、area_floor_component
+# 前提・知らせ：volume_entered_event / volume_exited_event を OnReceive で受け、area_entered_event / area_exited_event を SendUp で送る
 area_label_component<public> := class<final_super>(component):
 
     # エリアの名前（右中央に出す文字）

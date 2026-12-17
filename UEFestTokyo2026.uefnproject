@@ -12,10 +12,10 @@
 		{
 			"36138094-dca7-4cb2-908e-9eea0588f2ef": "36138094-dca7-4cb2-908e-9eea0588f2ef"
 		},
-		"bSuppressAutomaticVersePathAssignment": false,
+		"bSuppressAutomaticVersePathAssignment": true,
 		"projectVersePath": "/plepa@fortnite.com/UEFestTokyo2026"
 	},
-	"compatibilityVersion": "43.00",
+	"compatibilityVersion": "42.40",
 	"requiredRedirectorStartingVersion": "42.40.59343437",
 	"editorPermissions": [],
 	"epicApp": "",

@@ -10,6 +10,7 @@ using { ZoneSystem }
 # 置き方：エディターで entity に付け、basic_interactable_component の Interact Duration を 0 より大きくする
 # 同じ entity：basic_interactable_component（公式）、SM_TutorialCube
 # 子：switch_light_component / switch_keyframe_component など、switch_changed_event を受け取るコンポーネント
+# 前提・知らせ：interactable_component の StartedEvent / SucceededEvent / CanceledEvent を購読する。switch_changed_event を SendDown で送る
 interact_hold_component<public> := class<final_super>(component):
 
     # 待機中（押していない / 途中で離した）の色

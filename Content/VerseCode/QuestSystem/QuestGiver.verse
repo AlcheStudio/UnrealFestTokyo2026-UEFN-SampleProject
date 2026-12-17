@@ -6,10 +6,12 @@ using { /Verse.org/Progression }
 using { /UnrealEngine.com/Progression }
 using { /Fortnite.com/Progression }
 using { /Fortnite.com/Characters }
-using { VerseAsset.UI }
+
 using { ZoneSystem }
 using { MarketSystem }
 using { UtilitySystem }
+
+using { VerseAsset.UI }
 
 # このサンプルで使うクエスト（「○○を N 回して、ごほうびをもらう」）
 tutorial_quest<public> := class(basic_quest, has_description, has_icon):
@@ -43,7 +45,8 @@ quest_giver_component<public> := class<abstract><final_super>(component):
     RequiredCount<public>:int = 5
 
     Collection<private>:fort_quest_collection = fort_quest_collection{}
-    var Active<private>:[player]logic = map{}
+    # プレイヤーごとの進行中のクエスト（1 人 1 つ。終わったら外す）
+    var ActiveQuests<private>:[player]tutorial_quest = map{}
     # 終わるときに、進行中のクエストの待ちを止める合図
     StopSignal<private>:event() = event(){}
 
@@ -61,17 +64,15 @@ quest_giver_component<public> := class<abstract><final_super>(component):
     # Player が何かするたびに Objective の進みを増やす（達成したらキャンセルされる）
     TrackProgress<protected>(Player:player, Character:fort_character, Objective:progress_objective)<suspends>:void
 
-    # 自分の entity のボリュームに入った人にクエストを渡す（待つ処理なので spawn）。消費しない
+    # 自分の entity のボリュームに入った人にクエストを渡す（待つ処理なので spawn）。scene_event は消費しない（false を返す）
     OnReceive<override>(SceneEvent:scene_event):logic =
-        if (Entered := volume_entered_event[SceneEvent], Entered.Volume = Entity, not Active[Entered.Player]?):
+        if (Entered := volume_entered_event[SceneEvent], Entered.Volume = Entity, not ActiveQuests[Entered.Player]):
             spawn{GiveQuest(Entered.Player, Entered.Character)}
         false
 
+    # クエストを作って Player を参加させ、達成するか終わるまで進み具合を数える
+    #   最初に待つ（Await）までは spawn した側と同じ流れで動くので、ActiveQuests に入れる前に同じ人がもう一度入ることはない
     GiveQuest<private>(Player:player, Character:fort_character)<suspends>:void =
-        if (set Active[Player] = true) {}
-        defer:
-            if (set Active[Player] = false) {}
-
         Needed := 1.0 * RequiredCount
         Objective := progress_objective:
             RequiredProgress := Needed
@@ -93,6 +94,10 @@ quest_giver_component<public> := class<abstract><final_super>(component):
             Objective := Objective
             Collection := QuestCollection
         Quest.SetRewards(array{Reward})
+
+        if (set ActiveQuests[Player] = Quest) {}
+        defer:
+            set ActiveQuests = ActiveQuests.WithoutPlayer(Player)
 
         Info := quest_participant_info{}
         Info.SetContribute(true)

@@ -2,28 +2,8 @@ using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Abilities }
 using { /Fortnite.com/Characters }
+
 using { ZoneSystem }
-
-# アビリティが使われた
-# 向き：ability_pad_component がパッドの entity から SendDown。受け手：同じ entity と子孫の ability_*_effect_component。消費しない（効果を何個並べても全部に届く）
-ability_used_event<public> := class(scene_event):
-    # 送り元のパッド
-    Pad<public>:ability_pad_component
-    # アビリティを使った人
-    Agent<public>:agent
-    # アビリティを使った entity（パッドに乗ったプレイヤーのキャラクター。効果の対象）
-    Instigator<public>:entity
-    # 使った人のキャラクター
-    Character<public>:fort_character
-    # 効果が続く秒数（クールダウンと同じ）
-    DurationSeconds<public>:float
-
-# Verse で作るアビリティ（中身の無い最小の例）
-#   ability は「コンテキストの型」と「効果の型」を型パラメーターで受け取るクラス。ここではどちらも公式の基本の型を渡している
-#   MakeContext / MakeAbility で、使うたびに作るコンテキストと効果の entity を決める
-tutorial_ability<public> := class(ability(ability_context, ability_effect)):
-    MakeContext<override>()<transacts>:ability_context = ability_context{}
-    MakeAbility<override>()<transacts>:ability_effect = ability_effect{}
 
 # 役割：パッドに乗ったプレイヤーを使い手として tutorial_ability を Use し、ability_used_event を SendDown で流す
 #       Cooldown 秒たったら効果を Cancel して終わらせ、また乗れるようになる

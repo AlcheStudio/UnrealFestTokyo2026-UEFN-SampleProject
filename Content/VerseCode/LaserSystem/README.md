@@ -15,7 +15,8 @@
 - **Verse の書き方**
   - `FindAim` は `<decides>`。狙うものが無ければ失敗し、目はレーザーを消します。
   - 反応（ReactionKit）は抽象の基底 `laser_reaction_component` を継承し、`OnLocked` / `OnReleased` の 2 つを override するだけです。イベントの受け取りと型の判定は基底が受け持ちます。
-  - `laser_damage_reaction_component` は `OnLocked`（待てない）から `event` に `Signal` し、`OnSimulate` 側で `race` を使って「止まるまでダメージを与え続ける」流れを作っています。
+  - `laser_damage_reaction_component` は、`OnLocked` / `OnReleased`（待てない）では狙う相手を書き換えて `event` に `Signal` するだけです。`OnSimulate` 側が `race` で「相手が変わるまでダメージを与え続ける」を書き、起きるたびに今の相手を読み直すので、相手が替わって知らせが続けて届いても取りこぼしません。
+  - 目印の登録簿の読み出しは `LaserMarkers[GetSession()] or array{}`。失敗する式の既定値を `or` で書いています。
   - `laser_sweep_target_component` は経過時間から角度を出し、`Cos` / `Sin` で円上の点を求めます。
 
 ## component 一覧
@@ -44,7 +45,7 @@ laser_eye_component（毎フレーム）
       失敗：レーザーを消す → SendDown(laser_released_event)
 
   laser_locked_event   → color：色を決める / damage：ダメージを始める
-  laser_released_event → damage：ダメージをやめる
+  laser_released_event → damage：ダメージをやめる（相手が替わったときは、続けて届く locked の相手を狙い直す）
 ```
 
 ## レベルでの置き場所

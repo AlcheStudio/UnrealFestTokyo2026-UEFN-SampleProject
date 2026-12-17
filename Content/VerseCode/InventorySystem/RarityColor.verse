@@ -1,6 +1,7 @@
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Fortnite.com/Itemization }
+
 using { UtilitySystem }
 
 # 役割：同じ entity の rarity_component のレア度を Interval 秒ごとに Common → Legendary と切り替え、

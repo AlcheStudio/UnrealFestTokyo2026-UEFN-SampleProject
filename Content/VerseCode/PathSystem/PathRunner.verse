@@ -7,6 +7,7 @@ using { ZoneSystem }
 #       HideInGame が true なら、ゲーム中は同じ entity のメッシュを隠す（エディターで置き場所を見るためだけの目印）
 # 置き方：エディターで entity に付ける
 # 親：path_runner_component の entity の直下。Order は点どうしで重ねない
+# 同じ entity：エディターで見るための目印のメッシュ（無くてもよい）
 path_point_component<public> := class<final_super>(component):
 
     # たどる順番（小さいほど先）
@@ -67,7 +68,7 @@ path_motion_component<public> := class<abstract><final_super>(component):
 # 置き方：エディターで entity に付ける
 # 同じ entity：path_body_component の派生、path_motion_component の派生（1 つずつ）
 # 子：path_point_component を付けた entity（2 つ以上）
-# 外から（path_guide_line_component）：FindNextPoint / FindPreviousPoint
+# 前提・知らせ：なし。path_guide_line_component は FindNextPoint で点を順にたどる
 path_runner_component<public> := class<final_super>(component):
 
     # 点に着いてから次へ動き出すまでの秒数
@@ -96,8 +97,7 @@ path_runner_component<public> := class<final_super>(component):
             var Forward:logic = true
 
             loop:
-                Next := if (Forward?) then option{FindNextPoint[option{Current.Order}]} else option{FindPreviousPoint[option{Current.Order}]}
-                if (Target := Next?):
+                if (Target := FindStep[Current, Forward]):
                     Motion.Travel(Body, Current.GetPosition(), Target.GetPosition())
                     set Current = Target
                 else:
@@ -108,24 +108,37 @@ path_runner_component<public> := class<final_super>(component):
 
     # After より大きい Order で一番小さい点（After が false なら一番小さい点）。無ければ失敗する
     FindNextPoint<internal>(After:?int)<decides><transacts>:path_point_component =
-        var Best:?path_point_component = false
-
-        for (Child : Entity.GetEntities(), Point := Child.GetComponent[path_point_component]):
-            if (Previous := After?, Point.Order <= Previous):
-            else if (Current := Best?, Current.Order <= Point.Order):
-            else:
-                set Best = option{Point}
-
-        Best?
+        Candidates := for (Point : GetPoints(), IsAbove[Point.Order, After]):
+            Point
+        var Best:path_point_component = Candidates[0]
+        for (Point : Candidates, Point.Order < Best.Order):
+            set Best = Point
+        Best
 
     # Before より小さい Order で一番大きい点（Before が false なら一番大きい点）。無ければ失敗する
     FindPreviousPoint<internal>(Before:?int)<decides><transacts>:path_point_component =
-        var Best:?path_point_component = false
+        Candidates := for (Point : GetPoints(), IsBelow[Point.Order, Before]):
+            Point
+        var Best:path_point_component = Candidates[0]
+        for (Point : Candidates, Point.Order > Best.Order):
+            set Best = Point
+        Best
 
+    # Forward なら From の次の点、そうでなければ前の点。無ければ失敗する（端に着いた）
+    FindStep<private>(From:path_point_component, Forward:logic)<decides><transacts>:path_point_component =
+        if (Forward?) then FindNextPoint[option{From.Order}] else FindPreviousPoint[option{From.Order}]
+
+    # 子 entity に付いた点（並びは子の順で、Order の順とは限らない）
+    GetPoints<private>()<transacts>:[]path_point_component =
         for (Child : Entity.GetEntities(), Point := Child.GetComponent[path_point_component]):
-            if (Next := Before?, Point.Order >= Next):
-            else if (Current := Best?, Current.Order >= Point.Order):
-            else:
-                set Best = option{Point}
+            Point
 
-        Best?
+    # Bound が無いか、Order が Bound より大きければ成功する
+    IsAbove<private>(Order:int, Bound:?int)<decides><transacts>:void =
+        if (Limit := Bound?):
+            Order > Limit
+
+    # Bound が無いか、Order が Bound より小さければ成功する
+    IsBelow<private>(Order:int, Bound:?int)<decides><transacts>:void =
+        if (Limit := Bound?):
+            Order < Limit

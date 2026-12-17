@@ -13,6 +13,7 @@ switch_changed_event<public> := class(scene_event):
 # 置き方：エディターで entity に付ける
 # 同じ entity：basic_interactable_component（公式）、インタラクトで狙えるメッシュ
 # 子：switch_light_component / switch_keyframe_component など、switch_changed_event を受け取るコンポーネント
+# 前提・知らせ：interactable_component の SucceededEvent を購読する。switch_changed_event を SendDown で送る
 interact_switch_component<public> := class<final_super>(component):
 
     # 開始時に ON にしておくか

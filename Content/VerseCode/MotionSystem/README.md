@@ -10,7 +10,7 @@
   - `spin_component`：向き（Rotation）
   - 担当が重ならないので、同じ entity に 2 つ・3 つ付けると動きが足し合わされます。
 - **親に対する動き**：ローカルトランスフォームを使うので、親がいれば親に対して動きます（BuildSystem の輪もこれを利用しています）。
-- **Verse の書き方**：`GetSimulationElapsedTime()` から角度を計算して `TickEvents.PrePhysics.Await()`（1 フレーム待つ。component から使える）でループします。`transform:` のブロック書式で値を組み立てています。
+- **Verse の書き方**：`GetSimulationElapsedTime()` から角度を計算して `TickEvents.PrePhysics.Await()`（1 フレーム待つ。component から使える）でループします。`transform:` のブロック書式でいったんローカル変数に組み立ててから、`SetLocalTransform` に渡しています。
 
 ## component 一覧
 

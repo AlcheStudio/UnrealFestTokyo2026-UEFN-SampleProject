@@ -1,6 +1,6 @@
 # BuildSystem
 
-エディターで手作業で付けていた entity とコンポーネントを、Verse から実行時に組み立てるサンプルです。キューブの輪を作り、MotionSystem のコンポーネントで回します。
+エディターで手作業で置く entity とコンポーネントを、Verse から実行時に組み立てるサンプルです。キューブの輪を作り、MotionSystem のコンポーネントで回します。
 
 ## 見どころ
 
@@ -8,7 +8,7 @@
 - **後片付け**：`OnEndSimulation` で作った entity を `RemoveFromParent` で消します。
 - **Verse の書き方**
   - `if` は式なので、`Extra:[]component = if (BobHeight > 0.0) then array{...} else array{}` のように条件で付けるコンポーネントの配列を切り替えています。
-  - `for (Index := 1..Count)` で範囲をループし、開始角度の配列（`MakePhases`）を作っています。
+  - `for (Index := 0..Count - 1)` で範囲をループし、各回の値（`Step * Index`）をそのまま集めて開始角度の配列（`MakePhases`）を作っています。`for` は式で、配列を返します。
 - **ほかのシステムの再利用**：`using { MotionSystem }` で `orbit_component` / `bob_component` をそのまま使っています。
 
 ## component 一覧

@@ -21,6 +21,15 @@
 
 イベント：`tree_event`（流すイベント。`Root`：送り元の根）、`tree_reset_event`（全ノードを未到達に戻す。誰も止めない。`Root`）、`tree_node_state_event`（`Node`：送り元のノード、`State`）
 
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `TreeSendDown.verse` | `tree_event` / `tree_reset_event` と、根から流す `tree_send_down_component` |
+| `TreeNode.verse` | 状態の `tree_node_state`、`tree_node_state_event`、通すか止めるかを決める `tree_node_component` |
+| `TreeMeshColor.verse` / `TreeParticle.verse` / `TreeScale.verse` | 状態の見せ方（色 / パーティクル / 大きさ） |
+| `EventTreeTooltips.verse` | `@editable` の説明とカテゴリ |
+
 ## イベントの流れ
 
 ```

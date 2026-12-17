@@ -1,14 +1,14 @@
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Verse.org/SpatialMath }
-using { /Fortnite.com/Characters }
 
 # 役割：Print を出してよい範囲を決めるエリア。誰かがこのエリアにいる間だけ、エリア内の entity からの AreaPrint が出る
 #       「誰かいるか」は同じ entity の volume_detector_component の InsideCount で見る。範囲の判定は entity の位置からの水平距離（Radius）
 #       detector が無いエリアは「誰もいない」扱いになる（そのエリアの中の Print は出ない）
-#       エリアが 1 つも置かれていなければ、AreaPrint は今まで通りすべて出る
+#       エリアが 1 つも置かれていなければ、AreaPrint はすべて出る
 # 置き方：エディターで各展示の中心あたりの entity に付ける（OverlapAll のメッシュで出入りを取る）
 # 同じ entity：OverlapAll のメッシュ（SM_TutorialVolumeCube など）、volume_detector_component
+# 前提・知らせ：イベントは受けない。AreaPrint が呼ばれるたびに、detector の InsideCount を読む
 print_area_component<public> := class<final_super>(component):
 
     # このエリアとみなす水平の半径（cm）

@@ -2,6 +2,7 @@ using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Fortnite.com/AI }
 using { /Fortnite.com/Characters }
+
 using { StepKit }
 
 # 役割：ゲームの NPC の振る舞い。動きは自分の entity から GetComponent で取った guard_actions_component で行う
@@ -55,8 +56,8 @@ game_npc_behavior<public> := class(npc_behavior):
                 # Attack は「相手を検知していること」が前提なので、先に相手の近くまで移動してから攻撃する
                 race:
                     block:
-                        Moved := Guard.NavigateTo(MakeNavigationTarget(TargetAgent), ?ReachRadius := 500.0)
-                        Attacked := Guard.Attack(Target)
+                        Guard.NavigateTo(MakeNavigationTarget(TargetAgent), ?ReachRadius := 500.0)
+                        Guard.Attack(Target)
                         Sleep(ThinkInterval)
                     Sleep(ThinkInterval * 2.0)
             else:

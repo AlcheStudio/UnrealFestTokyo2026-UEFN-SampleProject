@@ -4,9 +4,9 @@
 
 ## 見どころ
 
-- **自前の event に Subscribe**：`event(t)` が `listenable(t)` になったので、`CountChangedEvent.Subscribe(OnCountChanged)` とコールバックを登録できます。`Signal` と同じフレームで同期的に呼ばれ、`<suspends>` のループを書く必要がありません。
+- **自前の event に Subscribe**：`event(t)` は `listenable(t)` でもあるので、`CountChangedEvent.Subscribe(OnCountChanged)` とコールバックを登録できます。`Signal` と同じフレームで同期的に呼ばれ、`<suspends>` のループを書く必要がありません。
 - **cancelable の後始末**：`Subscribe` が返す `cancelable` を `?cancelable` に持ち、`OnEndSimulation` で `Cancel()` してから `(super:)OnEndSimulation()` を呼びます。
-- **入場の受け取り方も 2 通り**：`event_counter_component` は detector が `SendUp` する `volume_entered_event` を `OnReceive` で受け取ります。`event_clock_component` は `OnSimulate` で同じ entity の detector を `GetComponent` で取り、その `PlayerEnteredEvent.Await()` を `loop` で待つ従来の書き方です。どちらも継承はしません。
+- **入場の受け取り方も 2 通り**：`event_counter_component` は detector が `SendUp` する `volume_entered_event` を `OnReceive` で受け取ります。`event_clock_component` は `OnSimulate` で同じ entity の detector を `GetComponent` で取り、その `PlayerEnteredEvent.Await()` を `loop` で待つ書き方です。どちらも継承はしません。
 - **clock**：`SecondsSinceEpochClock.GetSeconds()` で 1970 年からの秒数（float）が取れます。前回との差を取れば経過秒になります。
 
 ## component 一覧
@@ -17,6 +17,14 @@
 | `event_clock_component` | `PlayerEnteredEvent.Await()` のループで入場を受け取り、エポック秒と前回からの経過秒を Print する | OverlapAll のキューブ・`volume_detector_component` と同じ entity | なし（`PollInterval` は detector） |
 
 イベント：`CountChangedEvent:listenable(int)`（新しい数。非公開の `event(int)` を `MakeProxyListenable` で包んだもので、外のコンポーネントからも `Subscribe` / `Await` できるが `Signal` はできない）
+
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `EventCounter.verse` | `event_counter_component`（Subscribe で受ける例） |
+| `EventClock.verse` | `event_clock_component`（Await のループで受ける例） |
+| `EventTooltips.verse` | `@editable` の説明とカテゴリ |
 
 ## イベントの流れ
 

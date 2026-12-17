@@ -15,6 +15,13 @@
 |---|---|---|---|
 | `enable_blink_component` | 同じ entity の `enableable` なコンポーネントを `OnTime` 秒有効 / `OffTime` 秒無効で繰り返す | 点滅させたいもの（`mesh_component` / `light_component` / `interactable_component` など）と同じ entity | `OnTime`, `OffTime` |
 
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `EnableBlink.verse` | `enable_blink_component` |
+| `EnableTooltips.verse` | `@editable` の説明とカテゴリ |
+
 ## イベントの流れ
 
 ```

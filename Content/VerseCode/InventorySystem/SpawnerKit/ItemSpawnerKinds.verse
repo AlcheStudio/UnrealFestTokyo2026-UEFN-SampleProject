@@ -4,6 +4,7 @@ using { /Verse.org/Colors }
 using { /UnrealEngine.com/Itemization }
 using { /Fortnite.com/Itemization }
 using { /Fortnite.com/Weapons }
+
 using { UtilitySystem }
 
 # 役割：拾えるキューブのアイテムをコードで組み立てて置く
@@ -29,7 +30,11 @@ cube_item_spawner_component<public> := class(item_spawner_component):
 
     CreateItem<override>():entity =
         Item := entity{}
-        Item.AddComponents(array{MakeCubeMesh(Item, Color), item_component{Entity := Item}, fort_item_pickup_interactable_component{Entity := Item}})
+        Components:[]component = array:
+            MakeCubeMesh(Item, Color)
+            item_component{Entity := Item}
+            fort_item_pickup_interactable_component{Entity := Item}
+        Item.AddComponents(Components)
         Item
 
 # 役割：アサルトライフル（レア）を置く（置く物をコードに書いた版）

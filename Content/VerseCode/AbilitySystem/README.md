@@ -24,6 +24,17 @@ Verse で作ったアビリティ（`tutorial_ability`）をパッドで使い�
 
 イベント：`ability_used_event`（`Pad`：送り元のパッド、`Agent`：使った人、`Instigator`：使った entity、`Character`：使った人のキャラクター、`DurationSeconds`：効果の秒数 = `Cooldown`）
 
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `AbilityPad.verse` | `ability_pad_component` |
+| `TutorialAbility.verse` | Verse で作る最小のアビリティ `tutorial_ability` |
+| `AbilityEvents.verse` | `ability_used_event` |
+| `AbilityEffects.verse` | 使った人に効く効果（回復・ダメージ・打ち上げ） |
+| `AbilityGlowEffect.verse` | 見た目だけの効果（発光） |
+| `AbilityTooltips.verse` | `@editable` の説明とカテゴリ |
+
 ## イベントの流れ
 
 ```

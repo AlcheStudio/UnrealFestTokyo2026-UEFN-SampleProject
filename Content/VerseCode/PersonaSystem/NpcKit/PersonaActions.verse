@@ -1,4 +1,5 @@
 using { /UnrealEngine.com/Conversations }
+
 using { UtilitySystem }
 
 # AI に教える「動き」（RegisterAction）の共通部分。command と guide の NPC が使う

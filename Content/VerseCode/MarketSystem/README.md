@@ -2,14 +2,17 @@
 
 エンタイトルメント（持ち物の権利）を使った売り買いのサンプルです。王冠を V-Bucks で買う画面を出すことと、コインを無料で渡す / 消費することを試せます。
 
-> **注意**：購入（`BuyOffer`）や エンタイトルメントの API は実験的・プラットフォーム依存の機能です。V-Bucks の購入は**公開されたアイランドでのみ成立**します。編集中のセッションでは画面の流れだけを確かめてください。
+> **注意**
+> - このサンプルでは **V-Bucks の購入は成立しません**。`BuyOffer` で購入画面は出ますが、実際に購入できるのは公開された島だけです。この会場の島は実験的な機能（Scene Graph、LLM 会話）を有効にしているので公開できず、王冠の購入は画面の流れを確かめるためだけのものです。
+> - 自分の島で V-Bucks の商品を売るときは、実験的な機能を使わない公開できる島にしたうえで、島内取引の条件（クリエイターの登録・年齢区分の回答・収益化のガイドライン・取引の文言を全言語に翻訳など）を満たす必要があります。最新の条件は公式ドキュメントで確かめてください。
+> - コインは V-Bucks を使わずに `GrantEntitlement` で無料で渡しています。
 
 ## 見どころ
 
 - **エンタイトルメントをクラスで定義**：`tutorial_crown_entitlement`（消費しない王冠）と `tutorial_coin_entitlement`（`Consumable`、最大 99 枚のコイン）。購入の仕組みで使うため `<concrete>` が付いています。
 - **ZoneSystem の再利用**：パッドは継承をせず、同じ entity に置いた ZoneSystem の `volume_detector_component` が `SendUp` する `volume_entered_event` を `OnReceive` で受けるだけで作っています。
 - **Verse の書き方**
-  - `BuyOffer` / `GrantEntitlement` / `ConsumeEntitlement` は待つ処理なので、イベントのハンドラーから `spawn{}` で呼んでいます。
+  - `BuyOffer` / `GrantEntitlement` / `ConsumeEntitlement` は待つ処理なので、イベントのハンドラーから `spawn{}` で呼んでいます。`BuyOffer` は購入画面が閉じるまで戻らないので、画面を開いている人を map に入れ、その間は次を受け付けません。
   - 表示名は引数なしの `<localizes>` の `message`（フィールドの既定値に使うため）。
   - `?Count := Count` は名前付き引数です。
 
@@ -43,7 +46,7 @@ MarketConsumePad に入る → spawn{ ConsumeEntitlement(コイン, Count) } →
 
 1. `MarketGrantPad` に何度か入ってからログを見る。所持枚数が増えていきます。
 2. `MarketConsumePad` の `Count` を 3 にして、足りるとき / 足りないときの Print を比べる。
-3. `MarketBuy` をインタラクトして購入画面の流れを確かめる（編集中のセッションでは実際の購入は成立しません）。
+3. `MarketBuy` をインタラクトして購入画面の流れを確かめる（このサンプルでは実際の購入は成立しません）。
 4. QuestSystem のクエストを達成するともらえるコインも、同じ `tutorial_coin_entitlement` です。もらってから `MarketConsumePad` で使ってみる。
 
 ## UE5 との違い

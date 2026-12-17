@@ -17,6 +17,9 @@
   - `defer`：どう終わっても（クリア・失敗・離脱）文字を消し、`game_ended_event` を流して挑戦者を空けます。
   - `branch`：NPC を倒す段階で、始めの文字を消すタイマーを裏で動かします。
 - **参照を持たないつながり**：NPC の振る舞いはデバイスへの参照を持たず、`game_defeat_target_tag` の付いた段階をタグで探して `NotifyDefeated` を呼びます。
+- **Verse の書き方**
+  - 失敗するかどうかを `race` の結果で受け取ります（段階が先に終われば `false`、失敗が先なら `true`）。
+  - HUD は、一緒に出して一緒に消す部品（`player_ui`・canvas・2 つの `text_block`）を struct `game_hud_view` にまとめ、option 1 つで持ちます。
 
 ## component 一覧
 
@@ -57,6 +60,22 @@
 | `game_npc_behavior`（`npc_behavior`） | 倒す段階が動いているあいだは挑戦者を追って攻撃、それ以外はうろつく。倒されたら段階に知らせる | NPC のキャラクター定義の振る舞いに指定（ガードの種類） | `ChaseRadius`, `ThinkInterval` |
 
 NPC スポナーの前提：「ゲーム開始時に有効」はオフ、「有効になったらスポーン」と「無効で NPC を消す」はオン。
+
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `GameLoop.verse` | `game_loop_component` |
+| `GameEntrance.verse` | `game_entrance_component` |
+| `GameHud.verse` | `game_hud_component` と、出している画面 1 つぶんの `game_hud_view` |
+| `GameEvents.verse` | `game_join_event` などのイベントと `game_defeat_target_tag` |
+| `GameStep.verse` / `StepKit/` | 段階の基底と、その派生（`GameSecondsText.verse` は秒数を「12.3」の形にする `FormatGameSeconds`） |
+| `GameFail.verse` / `FailKit/` | 失敗条件の基底と、その派生 |
+| `GameItemGrant.verse` / `GrantKit/` | 武器を渡す基底と、その派生 |
+| `GameWeaponHotbar.verse` | プレイヤーの武器ホットバーを探す `FindWeaponHotbar` |
+| `NpcKit/` | NPC スポナーを動かす component と、NPC の振る舞い |
+| `GameLoopModules.verse` | Kit のモジュール宣言 |
+| `GameLoopTooltips.verse` | `@editable` の説明とカテゴリ |
 
 ## イベントの流れ
 

@@ -1,6 +1,6 @@
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
-using { /Fortnite.com/Characters }
+
 using { ZoneSystem }
 
 # 役割：プレイヤーが入ったら game_join_event を SendUp で親のループへ知らせる

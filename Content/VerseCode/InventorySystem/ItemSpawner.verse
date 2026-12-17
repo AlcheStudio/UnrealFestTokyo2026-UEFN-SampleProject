@@ -2,6 +2,7 @@ using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Verse.org/SpatialMath }
 using { /UnrealEngine.com/Itemization }
+
 using { ZoneSystem }
 
 # 役割：台座の上に拾えるアイテムを置き、拾われたら RespawnTime 秒後にまた置く基底

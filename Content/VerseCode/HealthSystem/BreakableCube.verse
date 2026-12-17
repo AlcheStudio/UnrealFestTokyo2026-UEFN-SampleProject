@@ -2,6 +2,7 @@ using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Verse.org/Colors }
 using { /UnrealEngine.com/HealthPipeline }
+
 using { UtilitySystem }
 using { ZoneSystem }
 
@@ -72,7 +73,10 @@ breakable_cube_component<public> := class<final_super>(component):
 
     # 残り体力（プールが無ければ 0）
     GetHealth<public>()<transacts>:float =
-        if (Health := Entity.GetComponent[health_component], Pool := Health.GetHealthPool[breakable_cube_pool_tag]) then Pool.CurrentValue else 0.0
+        if (Pool := FindPool[]):
+            Pool.CurrentValue
+        else:
+            0.0
 
     # 残り体力の割合で FullColor と EmptyColor のあいだの色に塗る
     OnDamaged<private>(Result:health_adjustment_result):void =
@@ -87,12 +91,20 @@ breakable_cube_component<public> := class<final_super>(component):
         SetMeshShown(false)
         spawn{Respawn()}
 
+    # RespawnSeconds 秒待って体力を戻す。待っている間に終わったら（StopSignal）何もしない
     Respawn<private>()<suspends>:void =
-        race:
-            Sleep(RespawnSeconds)
-            StopSignal.Await()
+        Stopped := race:
+            block:
+                Sleep(RespawnSeconds)
+                false
+            block:
+                StopSignal.Await()
+                true
 
-        if (Health := Entity.GetComponent[health_component], Pool := Health.GetHealthPool[breakable_cube_pool_tag]):
+        if (Stopped?):
+            return
+
+        if (Pool := FindPool[]):
             set Pool.CurrentValue = MaxHealth
 
         Entity.PaintCube(FullColor)
@@ -102,3 +114,7 @@ breakable_cube_component<public> := class<final_super>(component):
         if (Mesh := Entity.GetComponent[mesh_component]):
             set Mesh.Visible = Shown
             set Mesh.Collidable = Shown
+
+    # 同じ entity の health_component にある、このキューブのプール（無ければ失敗）
+    FindPool<private>()<decides><transacts>:health_pool_entry =
+        Entity.GetComponent[health_component].GetHealthPool[breakable_cube_pool_tag]

@@ -4,6 +4,7 @@ using { /Verse.org/Colors }
 using { /UnrealEngine.com/Temporary/UI }
 using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /Fortnite.com/UI }
+
 using { UtilitySystem }
 
 # 役割：ゲーム中、挑戦者の画面に「真ん中の文字」と「上の状態の文字」を出す
@@ -29,20 +30,18 @@ game_hud_component<public> := class<final_super>(component):
         Categories := array{GameLoopCategory}
     StatusSize<public>:float = 40.0
 
-    var ShownUI<private>:?player_ui = false
-    var ShownRoot<private>:?canvas = false
-    var CenterText<private>:?text_block = false
-    var StatusText<private>:?text_block = false
+    # 今出している画面（出していなければ false）
+    var Shown<private>:?game_hud_view = false
 
     OnReceive<override>(SceneEvent:scene_event):logic =
         if (Started := game_started_event[SceneEvent]):
             Show(Started.Agent)
         else if (game_ended_event[SceneEvent]):
             Hide()
-        else if (Center := game_center_text_event[SceneEvent], Text := CenterText?):
-            Text.SetText(TextMessage(Center.Text))
-        else if (Status := game_status_text_event[SceneEvent], Text := StatusText?):
-            Text.SetText(TextMessage(Status.Text))
+        else if (Center := game_center_text_event[SceneEvent], View := Shown?):
+            View.Center.SetText(TextMessage(Center.Text))
+        else if (Status := game_status_text_event[SceneEvent], View := Shown?):
+            View.Status.SetText(TextMessage(Status.Text))
         false
 
     OnEndSimulation<override>():void =
@@ -61,19 +60,13 @@ game_hud_component<public> := class<final_super>(component):
             Root.AddWidget(MakeSlot(Status, 0.5, 0.12))
             PlayerUI.AddWidget(Root)
 
-            set ShownUI = option{PlayerUI}
-            set ShownRoot = option{Root}
-            set CenterText = option{Center}
-            set StatusText = option{Status}
+            set Shown = option{game_hud_view{PlayerUI := PlayerUI, Root := Root, Center := Center, Status := Status}}
 
     Hide<private>():void =
-        if (PlayerUI := ShownUI?, Root := ShownRoot?):
-            PlayerUI.RemoveWidget(Root)
+        if (View := Shown?):
+            View.PlayerUI.RemoveWidget(View.Root)
 
-        set ShownUI = false
-        set ShownRoot = false
-        set CenterText = false
-        set StatusText = false
+        set Shown = false
 
     # 画面の (X, Y) の割合の位置に、文字の大きさのまま置く
     MakeSlot<private>(Widget:widget, X:float, Y:float):canvas_slot =
@@ -82,3 +75,13 @@ game_hud_component<public> := class<final_super>(component):
             Alignment := vector2{X := 0.5, Y := 0.5}
             SizeToContent := true
             Widget := Widget
+
+# 挑戦者の画面に出している HUD 1 つぶん（足すときも消すときも一緒に扱う）
+game_hud_view<internal> := struct:
+    PlayerUI<public>:player_ui
+    # PlayerUI に足した一番外の canvas（消すときに RemoveWidget する）
+    Root<public>:canvas
+    # 真ん中の文字
+    Center<public>:text_block
+    # 上の状態の文字
+    Status<public>:text_block

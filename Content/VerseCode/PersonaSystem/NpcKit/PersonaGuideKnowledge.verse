@@ -66,6 +66,6 @@ GuideUefn<internal>:string =
 GuideHowToTry<internal>:string =
     "## How to try things\n" +
     "- Walk up to an exhibit, step into it, or interact with it. Swap components in the editor and restart the session to see the behaviour change.\n" +
-    "- For more, recommend the three documents in the VerseCode folder (what-is-verse, what-is-scene-graph, how-to-use-mcp) and the README in each System.\n" +
+    "- For more, recommend the documents in the VerseCode folder (what-is-verse, what-is-scene-graph, difference-between-other-engines, how-to-use-mcp) and the README in each System.\n" +
     "## Notes\n" +
     "- AI conversation is an experimental feature and needs voice chat. Replies are English only. This venue is configured so it cannot be published."

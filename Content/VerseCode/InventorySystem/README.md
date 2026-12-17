@@ -22,6 +22,16 @@ Scene Graph のアイテム（`item_component`）を置く・拾う・戻すサ�
 | `item_status_print_component` | 拾う / 落とす / 装備 / 解除を Print する（観察用） | アイテムの entity（`item_component` と同じ） | `Label` |
 | `rarity_color_component` | `rarity_component` のレア度を順に切り替え、その色でキューブを塗る | `rarity_component` / `SM_TutorialCube` と同じ entity | `Interval`（0 で切り替えない） |
 
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `ItemSpawner.verse` / `SpawnerKit/` | 台座の基底と、その派生（キューブ・アサルトライフル） |
+| `ItemReturn.verse` | `item_return_component` |
+| `ItemStatusPrint.verse` | `item_status_print_component` |
+| `RarityColor.verse` | `rarity_color_component` |
+| `InventoryTooltips.verse` | `@editable` の説明とカテゴリ |
+
 ## イベントの流れ
 
 ```

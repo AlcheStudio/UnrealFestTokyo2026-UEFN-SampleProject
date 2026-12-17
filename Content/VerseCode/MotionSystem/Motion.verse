@@ -44,14 +44,14 @@ orbit_component<public> := class<final_super>(component):
             Angle := DegreesToRadians(Phase + Speed * GetSimulationElapsedTime())
             Current := Entity.GetLocalTransform()
 
-            Entity.SetLocalTransform(transform:
+            Next := transform:
                 Translation := vector3:
                     Forward := Center.Forward + Radius * Cos(Angle)
                     Left := Center.Left + Radius * Sin(Angle)
                     Up := Current.Translation.Up
                 Rotation := Current.Rotation
                 Scale := Current.Scale
-            )
+            Entity.SetLocalTransform(Next)
 
             TickEvents.PrePhysics.Await()
 
@@ -90,14 +90,14 @@ bob_component<public> := class<final_super>(component):
             Angle := DegreesToRadians(Phase + 360.0 * GetSimulationElapsedTime() / Max(Period, 0.1))
             Current := Entity.GetLocalTransform()
 
-            Entity.SetLocalTransform(transform:
+            Next := transform:
                 Translation := vector3:
                     Forward := Current.Translation.Forward
                     Left := Current.Translation.Left
                     Up := Base + Height * Sin(Angle)
                 Rotation := Current.Rotation
                 Scale := Current.Scale
-            )
+            Entity.SetLocalTransform(Next)
 
             TickEvents.PrePhysics.Await()
 
@@ -117,10 +117,10 @@ spin_component<public> := class<final_super>(component):
         loop:
             Current := Entity.GetLocalTransform()
 
-            Entity.SetLocalTransform(transform:
+            Next := transform:
                 Translation := Current.Translation
                 Rotation := MakeRotationFromYawPitchRollDegrees(Speed * GetSimulationElapsedTime(), 0.0, 0.0)
                 Scale := Current.Scale
-            )
+            Entity.SetLocalTransform(Next)
 
             TickEvents.PrePhysics.Await()

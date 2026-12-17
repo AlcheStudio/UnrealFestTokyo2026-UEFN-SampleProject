@@ -5,9 +5,9 @@ using { ZoneSystem }
 # 役割：PlayerEnteredEvent を Await するループで入場を受け取り、今の時刻（エポック秒）と前回の入場からの経過秒を Print する
 #       SecondsSinceEpochClock（clock）は 1970 年からの秒数を返す時計
 #       event_counter_component の Subscribe（コールバック）に対して、こちらは Await（ループ）で受け取る書き方
-#       入場は同じ entity の volume_detector_component の PlayerEnteredEvent を OnSimulate で待つ（継承せず、GetComponent で取って使う）
 # 置き方：エディターで entity に付ける
 # 同じ entity：OverlapAll のメッシュ（SM_TutorialVolumeCube）、volume_detector_component
+# 前提・知らせ：同じ entity の volume_detector_component を OnSimulate で取り（継承しない）、その PlayerEnteredEvent を Await する
 event_clock_component<public> := class<final_super>(component):
 
     # 前回の入場時刻（エポック秒）。まだ誰も入っていなければ false

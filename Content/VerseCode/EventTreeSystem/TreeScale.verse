@@ -1,5 +1,6 @@
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
+
 using { UtilitySystem }
 
 # 役割：tree_node_state_event を受け取ったら、状態（成功 / 失敗 / 未到達）ごとに指定した倍率へ大きさを変える
@@ -7,6 +8,7 @@ using { UtilitySystem }
 #       tree_mesh_color_component と付け替える、または並べて使う
 # 置き方：エディターで entity に付ける
 # 同じ entity：tree_node_component
+# 前提・知らせ：tree_node_state_event を OnReceive で受ける（消費しない）
 tree_scale_component<public> := class<final_super>(component):
 
     # 成功（イベントを通した）ときの倍率

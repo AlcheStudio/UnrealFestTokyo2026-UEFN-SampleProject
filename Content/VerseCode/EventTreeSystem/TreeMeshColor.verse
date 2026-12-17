@@ -1,11 +1,13 @@
 using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Verse.org/Colors }
+
 using { UtilitySystem }
 
 # 役割：tree_node_state_event を受け取ったら、状態（成功 / 失敗 / 未到達）ごとに指定した色でキューブを塗る
 # 置き方：エディターで entity に付ける
 # 同じ entity：SM_TutorialCube、tree_node_component
+# 前提・知らせ：tree_node_state_event を OnReceive で受ける（消費しない）
 tree_mesh_color_component<public> := class<final_super>(component):
 
     # 成功（イベントを通した）ときの色

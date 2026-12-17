@@ -5,7 +5,7 @@ LightCategory<public><localizes>:message = "ライト"
 ColorCycleFirstColorTip<public><localizes>:message = "1 番目に出す色"
 ColorCycleSecondColorTip<public><localizes>:message = "2 番目に出す色"
 ColorCycleThirdColorTip<public><localizes>:message = "3 番目に出す色"
-ColorCycleIntervalTip<public><localizes>:message = "1 色あたりの秒数。0 で切り替わらない。既定 1"
+ColorCycleIntervalTip<public><localizes>:message = "1 色あたりの秒数。0 にすると毎フレーム切り替わる。既定 1"
 
 # light_pulse_component
 PulseColorATip<public><localizes>:message = "暗いときの色"

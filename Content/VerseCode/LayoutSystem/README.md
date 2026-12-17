@@ -9,6 +9,10 @@
 - **Print はエリアにいる人にだけ**：床に `print_area_component` を置いているので、各展示の `AreaPrint` はそのエリアに誰かがいるあいだだけ出ます。
 - **マテリアルのパラメーターを Verse から設定**：床専用のマテリアル `M_TutorialAreaFloor`（半透明の面・光る縁・マス目）を `M_TutorialAreaFloor{}` で作り、`Color` / `Glow` / `Opacity` / `GridCount` を入れてからメッシュの `BodyMat` に設定します。
 - **HUD はプレイヤー単位で隠す**：`hud_cleanup_component` は島全体の設定ではなく `HideElementsForPlayer` を使い、終わるときは自分が隠した人だけ戻します。
+- **Verse の書き方**
+  - 1 人ぶんの部品（画面に足した canvas、文字、今出しているエリア）は `area_name_view` にまとめ、`[player]area_name_view` の map 1 本で持ちます。同じキーで一緒に増える map を何本も並べません。
+  - 「どのエリアの名前を出しているか」は名前の文字列ではなく、エリアの entity（`?entity`）で比べます。同じ名前のエリアがあっても取り違えません。
+  - `hud_cleanup_component` は「隠した人 → 隠した項目」の map（`[player][]hud_element_identifier`）を持ち、終わるときはその項目をそのまま戻します。
 
 ## component 一覧
 

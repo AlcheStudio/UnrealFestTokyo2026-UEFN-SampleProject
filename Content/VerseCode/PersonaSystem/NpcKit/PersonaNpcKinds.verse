@@ -4,6 +4,7 @@ using { /Verse.org/Chat }
 using { /UnrealEngine.com/Conversations }
 using { /Fortnite.com/AI }
 using { /Fortnite.com/Characters }
+
 using { UtilitySystem }
 using { ZoneSystem }
 
@@ -37,6 +38,8 @@ persona_command_npc_component<public> := class(persona_npc_component):
     ComeHereDistance<private>:float = 200.0
 
     OnNpcReady<override>(NewNpc:agent, NewPersona:persona_component, NewChannel:voice_channel(persona_npc_member_info)):void =
+        # ラウンドごとに新しい NPC が出るので、前の NPC の購読を外してから登録し直す
+        CancelSubscriptions()
         Session := NewPersona.GetAISession()
 
         set Subscriptions = array:
@@ -48,10 +51,7 @@ persona_command_npc_component<public> := class(persona_npc_component):
             Session.RegisterAction(MakePromptBinding("dance", "「踊って」「エモートして」と頼まれたときに使う"), false, npc_order, OnDance)
 
     OnEndSimulation<override>():void =
-        for (Subscription : Subscriptions):
-            Subscription.Cancel()
-        set Subscriptions = array{}
-
+        CancelSubscriptions()
         StopMoving()
 
         (super:)OnEndSimulation()
@@ -63,6 +63,10 @@ persona_command_npc_component<public> := class(persona_npc_component):
     OnPlayerAway<override>(Player:player):void =
         LeaveConversation(Player)
 
+    CancelSubscriptions<private>():void =
+        for (Subscription : Subscriptions):
+            Subscription.Cancel()
+        set Subscriptions = array{}
 
     # 話しかけてきた人を覚えておく（「ついてきて」の相手）
     OnHear<private>(Speaker:agent):void =

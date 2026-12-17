@@ -1,6 +1,7 @@
 using { /Verse.org/Simulation }
 using { /Verse.org/Assets }
 using { /UnrealEngine.com/Marketplace }
+
 using { VerseAsset.UI }
 
 # エンタイトルメントの表示名（フィールドの既定値に使うので、引数なしの localizes にする）

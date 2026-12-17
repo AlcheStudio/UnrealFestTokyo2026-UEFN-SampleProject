@@ -2,15 +2,20 @@ using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Marketplace }
 using { /Fortnite.com/Characters }
+
+using { UtilitySystem }
 using { ZoneSystem }
 
 # 役割：同じ entity の interactable_component でインタラクトした人に、王冠の購入画面（BuyOffer）を出す
-#       購入は公開されたアイランドでのみ成立する。編集中のセッションでは画面の流れだけ確かめる
+#       購入が成立するのは、公開された島で島内取引の条件を満たしているときだけ。編集中のセッションでは画面の流れだけ確かめる
+#       BuyOffer は購入画面が閉じるまで戻らないので、同じプレイヤーの購入画面が開いている間は次を受け付けない
 # 置き方：エディターで entity に付ける
 # 同じ entity：basic_interactable_component（公式）、インタラクトで狙えるメッシュ
 market_buy_component<public> := class<final_super>(component):
 
     var Subscription<private>:?cancelable = false
+    # 購入画面を開いているプレイヤー（開いている人だけを持つ。値はいつも true）
+    var Buying<private>:[player]logic = map{}
 
     OnBeginSimulation<override>():void =
         (super:)OnBeginSimulation()
@@ -25,10 +30,14 @@ market_buy_component<public> := class<final_super>(component):
         (super:)OnEndSimulation()
 
     OnInteracted<private>(Agent:agent):void =
-        if (Player := player[Agent]):
+        if (Player := player[Agent], not Buying[Player]):
             spawn{Buy(Player)}
 
     Buy<private>(Player:player)<suspends>:void =
+        if (set Buying[Player] = true) {}
+        defer:
+            set Buying = Buying.WithoutPlayer(Player)
+
         Bought := BuyOffer(Player, MakeCrownOffer())
 
         if (Bought?):
@@ -54,7 +63,7 @@ market_grant_pad_component<public> := class<final_super>(component):
         (super:)OnBeginSimulation()
         Entity.CheckVolumeDetector("market_grant_pad")
 
-    # 自分の entity のボリュームに入った人に渡す（待つ処理なので spawn）。消費しない
+    # 自分の entity のボリュームに入った人に渡す（待つ処理なので spawn）。scene_event は消費しない（false を返す）
     OnReceive<override>(SceneEvent:scene_event):logic =
         if (Entered := volume_entered_event[SceneEvent], Entered.Volume = Entity):
             spawn{Grant(Entered.Player)}
@@ -86,7 +95,7 @@ market_consume_pad_component<public> := class<final_super>(component):
         (super:)OnBeginSimulation()
         Entity.CheckVolumeDetector("market_consume_pad")
 
-    # 自分の entity のボリュームに入った人から消費する（待つ処理なので spawn）。消費しない
+    # 自分の entity のボリュームに入った人のコインを減らす（待つ処理なので spawn）。scene_event は消費しない（false を返す）
     OnReceive<override>(SceneEvent:scene_event):logic =
         if (Entered := volume_entered_event[SceneEvent], Entered.Volume = Entity):
             spawn{Consume(Entered.Player)}

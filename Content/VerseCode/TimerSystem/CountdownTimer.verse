@@ -2,17 +2,18 @@ using { /Verse.org/SceneGraph }
 using { /Verse.org/Simulation }
 using { /Verse.org/Colors }
 using { /Fortnite.com/Characters }
+
 using { UtilitySystem }
 using { ZoneSystem }
 
 # 役割：最初のプレイヤーが入ったら、timer（playable。実験的な API）で Seconds 秒のカウントダウンを始める
 #       誰かが中にいるあいだは進み、全員出たら Pause、また誰かが入ったら Resume する
 #       終わったら DoneColor に塗って Print し、2 秒後に待ち状態（IdleColor）へ戻る
-#       出入りの検知は同じ entity の volume_detector_component に任せ、OnSimulate で取り出してその PlayerEnteredEvent / PlayerExitedEvent を待つ
 #       「タイマーの終了」「出入りの見張り」「残り秒数の Print」を race で並べ、終了したら他の 2 つは自動でキャンセルされる
 #       終わるときは timer を Stop する
 # 置き方：エディターで entity に付ける
 # 同じ entity：OverlapAll のメッシュ（SM_TutorialVolumeCube）、volume_detector_component
+# 前提・知らせ：同じ entity の volume_detector_component を OnSimulate で取り、その PlayerEnteredEvent / PlayerExitedEvent を Await する
 countdown_timer_component<public> := class<final_super>(component):
 
     # カウントダウンの長さ（秒）
@@ -115,7 +116,7 @@ countdown_timer_component<public> := class<final_super>(component):
             race:
                 block:
                     Detector.PlayerExitedEvent.Await()
-                    if (Detector.InsideCount() = 0 and Running.IsPaused = false):
+                    if (Detector.InsideCount() = 0 and not Running.IsPaused?):
                         Running.Pause()
                         Entity.AreaPrint("[countdown_timer] 一時停止（残り {RemainingSeconds(Running)} 秒）")
                 block:
@@ -128,7 +129,7 @@ countdown_timer_component<public> := class<final_super>(component):
     ReportRemaining<private>(Running:timer)<suspends>:void =
         loop:
             Sleep(1.0)
-            if (Running.IsPaused = false):
+            if (not Running.IsPaused?):
                 Entity.AreaPrint("[countdown_timer] 残り {RemainingSeconds(Running)} 秒")
 
     # 残り秒数（timer は StartSeconds から EndSeconds へ進むので、終わりまでの差を取る）

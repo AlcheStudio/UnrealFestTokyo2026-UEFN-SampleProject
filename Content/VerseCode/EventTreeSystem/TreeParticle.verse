@@ -8,6 +8,7 @@ using { /UnrealEngine.com/Assets }
 #       未設定の状態では何も出さない
 # 置き方：エディターで entity に付ける
 # 同じ entity：tree_node_component
+# 前提・知らせ：tree_node_state_event を OnReceive で受ける（消費しない）
 tree_particle_component<public> := class<final_super>(component):
 
     # 成功（イベントを通した）ときに出すパーティクル

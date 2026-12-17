@@ -7,7 +7,7 @@ using { ZoneSystem }
 #       どのボリュームの知らせかは Volume で分かるので、Label に「この entity」か「子孫の entity（名前）」かを添えて出す
 # 置き方：エディターで entity に付ける
 # 同じ entity か子孫の entity：volume_detector_component（と SM_TutorialCylinder、volume_cylinder_component）
-# イベントは消費しない（false を返す）ので、親 entity にも届き続ける
+# 前提・知らせ：volume_entered_event / volume_exited_event を OnReceive で受ける。消費しない（false を返す）ので、親 entity にも届き続ける
 section_cylinder_print_component<public> := class<final_super>(component):
 
     # Print の先頭に付ける名前（どのシリンダーか見分ける用）

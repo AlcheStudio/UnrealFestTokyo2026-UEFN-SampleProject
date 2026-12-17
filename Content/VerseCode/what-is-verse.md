@@ -10,21 +10,21 @@ Verse は、Epic Games が UEFN（Unreal Editor for Fortnite）のために作�
 ## どんな見た目か
 
 ```verse
-# 役割：キューブに入ったら色を変える
+# 自分の entity のキューブに誰かが入ったら、色を変える
 OnReceive<override>(SceneEvent:scene_event):logic =
-    if (Entered := volume_entered_event[SceneEvent]):
+    if (Entered := volume_entered_event[SceneEvent], Entered.Volume = Entity):
         Entity.PaintCube(SyntaxSuccessColor)
     false
 ```
 
-- `#` から行末まではコメント（説明文）。この会場のコードは、各部品の先頭に「役割 / 置き方 / 同じ entity / 親 / 子」を日本語で書いてあります。
+- `#` から行末まではコメント（説明文）。この会場のコードは、各部品の先頭に「役割 / 置き方 / 親 / 子 / 同じ entity / 前提・知らせ」を日本語で書いてあります。
 - 字下げ（インデント）でまとまりを表します。波かっこは要りません。
 - `Entity.PaintCube(...)` のように、「誰の・何を」の順で読めます。
 
 ## Verse らしい 3 つの考え方
 
 ### 1. 「失敗するかもしれない」を文法で扱う
-`volume_entered_event[SceneEvent]` の `[ ]` は「できないこともある」印です。できたときだけ `if` の中が動き、できなければ何も起きません。
+`volume_entered_event[SceneEvent]` の `[ ]` は「できないこともある」印です。届いた知らせが「入った」の知らせで、しかも自分の entity のもの（`Entered.Volume = Entity`）のときだけ `if` の中が動き、そうでなければ何も起きません。
 エラーで止まるのではなく「試してだめなら次へ」が自然に書けるので、ゲームの判定（入っているか、持っているか、まだ生きているか）がそのまま読めるコードになります。
 
 ### 2. 待つ・競わせる・同時に進めるが、そのまま書ける
@@ -56,9 +56,10 @@ Verse のコードは、島の中の **entity**（物）に付ける **component
     MinValue := option{0.0}
     MaxValue := option{60.0}
     ToolTip := RaceTimerTimeLimitTip
+    Categories := array{SyntaxCategory}
 TimeLimit<public>:float = 5.0
 ```
-`@editable` を付けた値は、UEFN のエディターの詳細パネルに出ます。コードを書かない人が、制限時間や色や文字を変えられます。この会場の展示は、すべてこの形で調整できるようにしてあります。
+`@editable` を付けた値は、UEFN のエディターの詳細パネルに出ます。`ToolTip`（説明）と `Categories`（まとめる見出し）も付けておくと、パネルで迷いません。コードを書かない人が、制限時間や色や文字を変えられます。この会場の展示は、すべてこの形で調整できるようにしてあります。
 
 ## Unreal Engine 5（C++ / Blueprint）との違い
 

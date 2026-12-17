@@ -3,26 +3,10 @@ using { /Verse.org/Simulation }
 using { /Fortnite.com/Characters }
 using { /Fortnite.com/Playspaces }
 using { /UnrealEngine.com/Temporary/SpatialMath }
-using { VerseAsset.Mesh }
+
 using { UtilitySystem }
 
-# プレイヤーがボリュームに入った
-# 向き：volume_detector_component がボリュームの entity から SendUp。受け手：同じ entity と祖先の component。消費しない
-#       受け手は Volume で「どのボリュームの知らせか」を見分ける（自分の entity のボリュームだけに反応するなら Volume = Entity）
-volume_entered_event<public> := class(scene_event):
-    # 入ったプレイヤー
-    Player<public>:player
-    # 入ったプレイヤーのキャラクター
-    Character<public>:fort_character
-    # 送り元のボリュームの entity
-    Volume<public>:entity
-
-# プレイヤーがボリュームから出た（キャラクターは入ったときのもの）
-# 向き：volume_entered_event と同じ。消費しない
-volume_exited_event<public> := class(scene_event):
-    Player<public>:player
-    Character<public>:fort_character
-    Volume<public>:entity
+using { VerseAsset.Mesh }
 
 # 役割：同じ entity のメッシュの範囲にプレイヤーが入った / 出たことを、1 か所でまとめて調べて知らせる
 #       ボリュームを使う展示はすべてこれを同じ entity に置き、自分では重なりを調べない（継承もしない）
@@ -34,9 +18,10 @@ volume_exited_event<public> := class(scene_event):
 #       ラウンドが始まったら調べ始め、ラウンドが終わると止まる（fort_round_manager）
 #       ラウンドが終わるときとシミュレーションが終わるときは、まだ中にいるプレイヤーぶんの volume_exited_event を送ってから片付ける
 # 置き方：エディターで entity に付ける
-# 同じ entity：OverlapAll のメッシュ（SM_TutorialVolumeCube か SM_TutorialCylinder）、受け取り側の component
 # 親：受け取り側の component（任意。SendUp は親にも届く）
-# 外から：GetComponent で取り、GetPlayersInside / IsInside / InsideCount / FindCharacterEntity / WaitUntilLeft を使う
+# 同じ entity：OverlapAll のメッシュ（SM_TutorialVolumeCube か SM_TutorialCylinder）、受け取り側の component
+# 前提・知らせ：volume_entered_event / volume_exited_event を SendUp で送る。PlayerEnteredEvent / PlayerExitedEvent を鳴らす
+#       外からは GetComponent で取り、GetPlayersInside / IsInside / InsideCount / FindCharacterEntity / WaitUntilLeft を使う
 volume_detector_component<public> := class<final_super>(component):
 
     # 出入りを調べる間隔（秒）
@@ -64,9 +49,8 @@ volume_detector_component<public> := class<final_super>(component):
     # プレイヤーが出た（終わるときは、まだ中にいた人ぶんも届く）
     PlayerExitedEvent<public><final>:listenable(player) = MakeProxyListenable(PlayerExitedEventInternal)
 
-    var Inside<private>:[player]fort_character = map{}
-    # 中にいるプレイヤーのキャラクター entity
-    var CharacterEntities<private>:[player]entity = map{}
+    # 中にいるプレイヤーごとの、キャラクターとキャラクターの entity
+    var Inside<private>:[player]volume_occupant = map{}
 
     # ラウンドごとに RunRound を動かす購読 / ラウンド終了で全員を出す購読（OnEndSimulation で Cancel）
     var RoundSubscription<private>:?cancelable = false
@@ -82,11 +66,6 @@ volume_detector_component<public> := class<final_super>(component):
         set RoundSubscription = Entity.SubscribeRounds(RunRound)
         set RoundEndSubscription = Entity.SubscribeRoundEnds(LeaveAll)
 
-    RunRound<private>()<suspends>:void =
-        loop:
-            Sleep(PollInterval)
-            Poll()
-
     OnEndSimulation<override>():void =
         if (Subscription := RoundSubscription?):
             Subscription.Cancel()
@@ -100,18 +79,9 @@ volume_detector_component<public> := class<final_super>(component):
 
         (super:)OnEndSimulation()
 
-    # まだ中にいるプレイヤー全員に、ふつうの退出（volume_exited_event と PlayerExitedEvent）を送って空にする
-    LeaveAll<private>():void =
-        for (Player -> Character : Inside):
-            Entity.SendUp(volume_exited_event{Player := Player, Character := Character, Volume := Entity})
-            PlayerExitedEventInternal.Signal(Player)
-
-        set Inside = map{}
-        set CharacterEntities = map{}
-
     # 今ボリュームにいるプレイヤー（並び順は決まっていない）
     GetPlayersInside<public>()<transacts>:[]player =
-        for (Player -> Character : Inside):
+        for (Player -> Occupant : Inside):
             Player
 
     # 今ボリュームにいる人数
@@ -122,9 +92,9 @@ volume_detector_component<public> := class<final_super>(component):
     IsInside<public>(Player:player)<decides><transacts>:void =
         Inside[Player]
 
-    # 中にいる Player のキャラクター entity（アビリティやカメラの対象に使う）。分からなければ失敗する
+    # 中にいる Player のキャラクター entity（アビリティやカメラの対象に使う）。中にいないか、分からなければ失敗する
     FindCharacterEntity<public>(Player:player)<decides><transacts>:entity =
-        CharacterEntities[Player]
+        Inside[Player].CharacterEntity?
 
     # Player が出るまで待つ（いなければすぐ戻る）
     WaitUntilLeft<public>(Player:player)<suspends>:void =
@@ -134,24 +104,29 @@ volume_detector_component<public> := class<final_super>(component):
                 if (Left = Player):
                     break
 
+    RunRound<private>()<suspends>:void =
+        loop:
+            Sleep(PollInterval)
+            Poll()
+
     # 今中にいるプレイヤーを調べ、前回と変わった人だけ Enter / Leave する
     Poll<private>():void =
-        var Found:[player]fort_character = map{}
-        var FoundEntities:[player]entity = map{}
+        var Found:[player]volume_occupant = map{}
 
         for (Hit : Entity.FindOverlapHits(), Other := Hit.TargetComponent.Entity, Character := Other.FindCharacter[], Player := player[Character.GetAgent[]]):
-            if (set Found[Player] = Character, set FoundEntities[Player] = Other) {}
+            if (set Found[Player] = volume_occupant{Character := Character, CharacterEntity := option{Other}}) {}
 
         if (Playspace := Entity.GetPlayspaceForEntity[]):
             Area := FromTransform(Entity.GetGlobalTransform())
-            IsCylinder := if (Entity.GetComponent[SM_TutorialCylinder]) then true else false
+            IsCylinder := logic{Entity.GetComponent[SM_TutorialCylinder]}
             for (Player : Playspace.GetPlayers(), not Found[Player], Character := Player.GetFortCharacter[], Character.IsActive[]):
                 if (IsInsideArea(Area, Character.GetTransform().Translation, IsCylinder)?):
-                    if (set Found[Player] = Character) {}
+                    Occupant := volume_occupant{Character := Character, CharacterEntity := option{Character.GetEntity[]}}
+                    if (set Found[Player] = Occupant) {}
 
-        for (Player -> Character : Found, not Inside[Player]):
-            Enter(Player, Character, option{FoundEntities[Player]})
-        for (Player -> Character : Inside, not Found[Player]):
+        for (Player -> Occupant : Found, not Inside[Player]):
+            Enter(Player, Occupant)
+        for (Player -> Occupant : Inside, not Found[Player]):
             Leave(Player)
 
     # 位置が範囲に入っているか（100cm の箱 × Scale、原点は底面中央。高さはキャラクターの中心が上に出るぶん HeightMargin の余裕を持たせる）
@@ -160,39 +135,39 @@ volume_detector_component<public> := class<final_super>(component):
         DeltaY := Position.Y - Area.Translation.Y
         HalfX := 50.0 * Area.Scale.X
         HalfY := 50.0 * Area.Scale.Y
+        Bottom := Area.Translation.Z - HeightMargin
+        Top := Area.Translation.Z + 100.0 * Area.Scale.Z + HeightMargin
+
         # 円柱は X と Y を同じ Scale にして置く前提（半径は X の半分）
-        InPlane := if (IsCylinder?) then (if (DeltaX * DeltaX + DeltaY * DeltaY <= HalfX * HalfX) then true else false) else (if (Abs(DeltaX) <= HalfX, Abs(DeltaY) <= HalfY) then true else false)
-
-        if:
-            InPlane?
-            Position.Z >= Area.Translation.Z - HeightMargin
-            Position.Z <= Area.Translation.Z + 100.0 * Area.Scale.Z + HeightMargin
-        then:
-            true
+        InPlane := if (IsCylinder?):
+            logic{DeltaX * DeltaX + DeltaY * DeltaY <= HalfX * HalfX}
         else:
-            false
+            logic{Abs(DeltaX) <= HalfX and Abs(DeltaY) <= HalfY}
 
-    Enter<private>(Player:player, Character:fort_character, CharacterEntity:?entity):void =
-        if (not Inside[Player], set Inside[Player] = Character):
-            Body := if (Found := CharacterEntity?) then option{Found} else option{Character.GetEntity[]}
-            if (Found := Body?, set CharacterEntities[Player] = Found) {}
+        logic{InPlane? and Position.Z >= Bottom and Position.Z <= Top}
 
-            Entity.SendUp(volume_entered_event{Player := Player, Character := Character, Volume := Entity})
+    Enter<private>(Player:player, Occupant:volume_occupant):void =
+        if (not Inside[Player], set Inside[Player] = Occupant):
+            Entity.SendUp(volume_entered_event{Player := Player, Character := Occupant.Character, Volume := Entity})
             PlayerEnteredEventInternal.Signal(Player)
 
     Leave<private>(Player:player):void =
-        if (Character := Inside[Player]):
+        if (Occupant := Inside[Player]):
             set Inside = Inside.WithoutPlayer(Player)
-            set CharacterEntities = CharacterEntities.WithoutPlayer(Player)
 
-            Entity.SendUp(volume_exited_event{Player := Player, Character := Character, Volume := Entity})
+            Entity.SendUp(volume_exited_event{Player := Player, Character := Occupant.Character, Volume := Entity})
             PlayerExitedEventInternal.Signal(Player)
 
-# 同じ entity に volume_detector_component が無いことを Print で知らせる（受け取り側の置き忘れに気付くため）
-NoVolumeDetectorPrint<public>(Label:string):void =
-    Print("[{Label}] 同じ entity に volume_detector_component がありません。付けるまで出入りを受け取れません")
+    # まだ中にいるプレイヤー全員に、ふつうの退出（volume_exited_event と PlayerExitedEvent）を送って空にする
+    LeaveAll<private>():void =
+        for (Player -> Occupant : Inside):
+            Entity.SendUp(volume_exited_event{Player := Player, Character := Occupant.Character, Volume := Entity})
+            PlayerExitedEventInternal.Signal(Player)
 
-# 開始時に、同じ entity に volume_detector_component があるか確かめる（OnReceive で受け取る component が OnBeginSimulation で呼ぶ）
-(InEntity:entity).CheckVolumeDetector<public>(Label:string):void =
-    if (not InEntity.GetComponent[volume_detector_component]):
-        NoVolumeDetectorPrint(Label)
+        set Inside = map{}
+
+# ボリュームの中にいるプレイヤー 1 人ぶん
+volume_occupant<internal> := struct:
+    Character:fort_character
+    # キャラクターの entity（問い合わせで見つかった entity か、fort_character.GetEntity で取れたもの。分からなければ false）
+    CharacterEntity:?entity

@@ -72,7 +72,6 @@ defeat_npc_step_component<public> := class(game_step_component):
         Loop.SetClearSeconds(GetSimulationElapsedTime() - StartTime)
 
     # NPC（NpcKit の game_npc_behavior）から呼ぶ：1 体倒された（この段階が動いていないときは数えない）
-    # <internal> は StepKit とその下にしか見えず、隣の NpcKit からは呼べないので public にしている
     NotifyDefeated<public>():void =
         if (Running?):
             set Defeated += 1

@@ -3,6 +3,7 @@ using { /Verse.org/Simulation }
 using { /Verse.org/Chat }
 using { /UnrealEngine.com/Conversations }
 using { /Fortnite.com/AI }
+
 using { UtilitySystem }
 using { LayoutSystem }
 
@@ -35,8 +36,8 @@ persona_guide_behavior<public> := class(persona_npc_behavior):
     var Following<private>:?player = false
     # 最後に話しかけてきた人（「ついてきて」の相手）
     var LastSpeaker<private>:?agent = false
-    # 相手が今いるエリアの名前（変わったら紹介する）
-    var CurrentAreaName<private>:string = ""
+    # 相手が今いるエリアの床の entity（変わったら紹介する。どのエリアにもいなければ false）
+    var CurrentArea<private>:?entity = false
     var Subscriptions<private>:[]cancelable = array{}
     # 話すのに使う persona と音声チャンネル（OnTalking で受け取る）
     var TalkPersona<private>:?persona_component = false
@@ -71,9 +72,10 @@ persona_guide_behavior<public> := class(persona_npc_behavior):
     # ついていっている間、相手が新しいエリアに入ったら紹介する
     IntroduceLoop<private>()<suspends>:void =
         loop:
-            if (Player := Following?, Area := FindAreaOf[Player], Area.AreaName <> CurrentAreaName):
-                set CurrentAreaName = Area.AreaName
-                if (Area.Summary <> ""):
+            if (Player := Following?, Area := FindAreaOf[Player], not IsCurrentArea[Area]):
+                set CurrentArea = option{Area.Entity}
+                # Summary が空のエリアは紹介しない
+                if (Area.Summary.Length > 0):
                     Say("The player you are guiding has just entered the area called \"{Area.AreaName}\". Using only the following notes, introduce in 2-3 sentences what can be seen here, and keep following them: {Area.Summary}")
             Sleep(FollowRefreshSeconds)
 
@@ -90,7 +92,7 @@ persona_guide_behavior<public> := class(persona_npc_behavior):
         if (Speaker := LastSpeaker?, Player := player[Speaker]):
             if (CanFollow?):
                 set Following = option{Player}
-                set CurrentAreaName = if (Area := FindAreaOf[Player]) then Area.AreaName else ""
+                set CurrentArea = option{FindAreaOf[Player].Entity}
             else:
                 Say("Briefly tell the speaker that you cannot follow them right now.")
 
@@ -115,6 +117,10 @@ persona_guide_behavior<public> := class(persona_npc_behavior):
     # 自分の entity の移動用 component
     FindActions<private>()<decides><transacts>:npc_actions_component =
         GetEntity[].GetComponent[npc_actions_component]
+
+    # Area が、最後に紹介した（相手が今いる）エリアなら成功
+    IsCurrentArea<private>(Area:area_label_component)<decides><transacts>:void =
+        CurrentArea? = Area.Entity
 
     # 相手が今いるエリア（どのエリアにもいなければ失敗）
     FindAreaOf<private>(Player:player)<decides><transacts>:area_label_component =

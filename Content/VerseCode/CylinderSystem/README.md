@@ -9,6 +9,7 @@
 - **scene_event の SendUp**：イベントは自分の entity から親へ向かって上がります。同じ entity にも親 entity にも届くので、受け取り側はどちらに付けても動きます。
 - **消費しない**：受け取り側はどれも `false` を返すので、イベントは親へ届き続けます。`true` を返すとそこで止まります。
 - **どのボリュームの知らせか**：イベントの `Volume` が送り元のボリュームの entity です。`section_cylinder_color_component` は `Volume = Entity`（自分のシリンダー）のときだけ反応し、`section_cylinder_print_component` は見分けずに受けて「この entity / 子孫の entity」を添えて Print します（親に置いて子をまとめて見るため）。
+- **塗る処理は 1 か所**：マテリアルを作って入れるのは `volume_cylinder_component` だけです。`section_cylinder_color_component` は色だけを渡して `PaintColor` を呼び、戻すときは `Paint` を呼びます。
 - **Verse の書き方**：`volume_entered_event[SceneEvent]` のように、型を `[]` で指定して「その型なら成功」のキャストをしています。
 
 ## component 一覧

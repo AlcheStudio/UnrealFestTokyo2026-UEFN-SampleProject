@@ -34,7 +34,8 @@ laser_target_component<public> := class<abstract><final_super>(component):
 # 役割：目が狙い始めた / 止めたときに何かをする基底。何をするかは派生（ReactionKit）が OnLocked / OnReleased で決める
 #       laser_locked_event / laser_released_event を受け取って派生の穴を呼ぶだけ。イベントは消費しない
 # 置き方：直接は置かない（派生を置く）
-# 同じ entity：laser_eye_component（派生どうしは 1 entity に 1 つまで）
+# 同じ entity：laser_eye_component（違う種類の反応なら、いくつ並べてもよい）
+# 前提・知らせ：laser_locked_event / laser_released_event を OnReceive で受ける
 laser_reaction_component<public> := class<abstract><final_super>(component):
 
     # 派生用：狙い始めた（Aim.Target が false なら場所だけを狙っている）
@@ -59,7 +60,7 @@ var LaserMarkers<internal>:weak_map(session, []entity) = map{}
 
 # 今登録されている目印の entity（並び順は登録順）
 GetLaserMarkers<public>()<transacts>:[]entity =
-    if (Markers := LaserMarkers[GetSession()]) then Markers else array{}
+    LaserMarkers[GetSession()] or array{}
 
 RegisterLaserMarker<internal>(Marker:entity):void =
     if (set LaserMarkers[GetSession()] = GetLaserMarkers() + array{Marker}) {}
@@ -70,6 +71,7 @@ UnregisterLaserMarker<internal>(Marker:entity):void =
 
 # 役割：この entity を「レーザーに狙われる目印」にする（laser_marker_tag を付け、登録簿に登録する）
 # 置き方：エディターで狙わせたい entity に付ける（実行時に付けてもよい。path_marked_cube_body_component が付ける）
+# 前提・知らせ：laser_marker_target_component が登録簿（GetLaserMarkers）から見つける
 laser_marker_component<public> := class<final_super>(component):
 
     var TagKey<private>:?tag_key = false

@@ -8,7 +8,7 @@ using { VerseAsset.Material }
 #       出入りは同じ entity の volume_detector_component が volume_entered_event / volume_exited_event として SendUp で知らせる
 # 置き方：エディターで entity に付ける
 # 同じ entity：SM_TutorialCylinder、volume_detector_component（出入りを知らせたいとき）
-# 受け取り側：同じ entity か親 entity に付けた section_cylinder_* コンポーネント
+# 前提・知らせ：なし（出入りの受け取り側は、同じ entity か親 entity に付けた section_cylinder_* コンポーネント）
 volume_cylinder_component<public> := class<final_super>(component):
 
     # シリンダーの色
@@ -53,11 +53,15 @@ volume_cylinder_component<public> := class<final_super>(component):
         (super:)OnBeginSimulation()
         Paint()
 
-    # 今の設定でマテリアルを塗り直す（section_cylinder_color_component が色を戻すときに呼ぶ）
+    # 今の設定でマテリアルを塗り直す（section_cylinder_color_component が色を戻すときにも呼ぶ）
     Paint<internal>():void =
+        PaintColor(Color)
+
+    # 色だけ BodyColor にして、不透明度などは今の設定のまま塗る
+    PaintColor<internal>(BodyColor:color):void =
         if (Mesh := Entity.GetComponent[SM_TutorialCylinder]):
             Body := M_TutorialCylinder{}
-            set Body.Color = Color
+            set Body.Color = BodyColor
             set Body.Opacity = Opacity
             set Body.FadeHeight = FadeHeight
             set Body.Glow = Glow
